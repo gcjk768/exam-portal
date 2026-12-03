@@ -403,6 +403,9 @@ if mfq := [i for i, q in mod.QUESTIONS.items() if q.get("source", "").startswith
 # CC BY-NC sources are public and credited on the card
 if mpq := [i for i in mod.QUESTIONS if i.startswith("MP2-")]:
     assert c.get(f"/api/ccarp/question/{mpq[0]}", headers=pub).json()["tag"] == "Purcell v2 · CC BY-NC"
+assert web.tag_of("Matthew Purcell CCDV-P Practice Questions (CC BY-NC 4.0)") == "Purcell · CC BY-NC"      # his other sets carry the credit too
+assert web.tag_of("Matthew Purcell CCDV-F Practice Questions v2 (CC BY-NC 4.0)") == "Purcell v2 · CC BY-NC" and web.tag_of("Matthew Purcell notes") == ""
+assert web.META["ccdvp"][2:] == (70, 120)
 
 # flashcards: keys are served with the study JSON; Again / Got it schedule them like questions
 cd = c.get("/api/ccarp/study").json()["reading"]["domains"][0]["cards"][0]

@@ -60,6 +60,7 @@ META = {"ccarp": ("CCAR-P", "Claude Certified Architect Professional", 63, 120),
         "ccaof": ("CCAO-F", "Claude Certified Associate - Foundations", 60, 120),
         "ccdvf": ("CCDV-F", "Claude Certified Developer - Foundations", 53, 120),
         "ccarf": ("CCAR-F", "Claude Certified Architect - Foundations", 60, 120),
+        "ccdvp": ("CCDV-P", "Claude Certified Developer - Professional", 70, 120),   # opened 2026-11-17; 60 of the 70 items are scored
         "sapc03": ("SAP-C03", "AWS Solutions Architect Professional", 75, 180),
         "aipc01": ("AIP-C01", "AWS Generative AI Developer Professional", 75, 180),
         "cka": ("CKA", "Certified Kubernetes Administrator", 17, 120),   # ~17 hands-on tasks in 120 min
@@ -393,7 +394,8 @@ def options_of(q: dict) -> list[dict]:
 
 
 SOURCE_TAG = {"Tutorials Dojo": "TD",   # known question sources get a small label on the card; add "source": "tag" to label more
-              "Matthew Purcell CCAR-P Practice Questions v2 (CC BY-NC 4.0)": "Purcell v2 · CC BY-NC"}   # licence requires credit where shown
+              "Matthew Purcell CCAR-P Practice Questions v2 (CC BY-NC 4.0)": "Purcell v2 · CC BY-NC",
+              "videoeero/cert-club (CC BY-SA 4.0)": "cert-club · CC BY-SA"}   # licence requires credit where shown
 
 
 # Option letters as shown: the page shuffles the options and labels them A, B, C top to bottom, while the bank's verdicts,
@@ -426,6 +428,8 @@ def relabeler(order: list[str] | None, q: dict):
 
 
 def tag_of(src: str | None) -> str:
+    if (src or "").startswith("Matthew Purcell") and "CC BY-NC" in src:        # his other sets (CCDV-P, the Foundations v2 editions): same credit
+        return SOURCE_TAG.get(src) or ("Purcell v2 · CC BY-NC" if " v2 " in src else "Purcell · CC BY-NC")
     return SOURCE_TAG.get(src or "") or ("UD" if hidden_source(src) else "")   # paid mock sets: one small label on the card
 
 

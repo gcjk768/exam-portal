@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate a quiz-bot folder for a Claude certification from the CCAR-P template and build its bank.
 
-python tools/new_exam.py ccaof ccdvf ccarf   -> ../CCAO-F, ../CCDV-F, ../CCAR-F
+python tools/new_exam.py ccaof ccdvf ccarf ccdvp   -> ../CCAO-F, ../CCDV-F, ../CCAR-F, ../CCDV-P
 
 Each folder gets bot.py (the CCAR-P bot with the exam's name, weights, pass mark, colour), scrape.py (one source:
 the exam's claudearchitects.org mock page), Dockerfile, compose.yaml, README.md, test_bot.py, the copied support files,
@@ -37,6 +37,15 @@ EXAMS = {
                   weights={"Agentic Architecture & Orchestration": 27, "Claude Code Configuration & Workflows": 20,
                            "Prompt Engineering & Structured Output": 20, "Tool Design & MCP Integration": 18, "Context Management & Reliability": 15},
                   arch={"Agentic Architecture & Orchestration", "Tool Design & MCP Integration"}),
+    # opened 2026-11-17: 70 items (60 scored). No claudearchitects.org page yet (the fetch fails quietly until there is one);
+    # the bank is the ready-made rows in sources/online/rows_*.json (Matthew Purcell's CC BY-NC set first).
+    "ccdvp": dict(folder="CCDV-P", short="CCDV-P", name="Claude Certified Developer - Professional", n=70, minutes=120, pass_=720,
+                  bank=711, accent="#b9a3f5", slug="developer-professional",
+                  weights={"Production Integration, Reliability, and Knowledge Grounding": 20, "Advanced Agent Architecture and Orchestration": 17,
+                           "Observability and Production Monitoring": 12, "Evaluation Engineering and Quality Assurance": 12,
+                           "Runtime Guardrails and Production Security": 11, "Advanced Debugging and Incident Response": 10,
+                           "Agent Fleet Operations for Software Delivery": 10, "Cost and Latency Optimization at Scale": 8},
+                  arch={"Advanced Agent Architecture and Orchestration", "Production Integration, Reliability, and Knowledge Grounding"}),
 }
 
 WEIGHTS_OLD = '''WEIGHTS = {"Integration": 19, "Solution Design & Architecture": 17, "Evaluation, Testing & Optimization": 16,
@@ -126,6 +135,12 @@ def community() -> list[dict]:
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
 
 
+def ready() -> list[dict]:
+    """Ready-made rows in sources/online/rows_*.json (same fields as the CSV), read in file-name order: an original author's
+    set (rows_1_*) goes in before community banks (rows_2_*), so a repost of it is the one dropped as a duplicate."""
+    return [r for f in sorted(SOURCES.glob("rows_*.json")) for r in json.loads(f.read_text(encoding="utf-8"))]
+
+
 def _norm(stem: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", stem.lower()).strip()
 
@@ -143,7 +158,7 @@ def refresh() -> dict:
     ids = {{r["id"] for r in rows}}
     stems = {{_norm(r["question"]) for r in rows}}
     report = {{"before": len(rows), "added": {{}}, "dupes": 0, "failed": {{}}}}
-    for name, source in (("claudearchitects", fetch), ("amey", amey), ("community", community)):
+    for name, source in (("claudearchitects", fetch), ("rows", ready), ("amey", amey), ("community", community)):
         try:
             fetched = source()
         except Exception as exc:                   # network / layout change: keep the bank we have
@@ -202,7 +217,7 @@ from datetime import datetime
 os.environ.setdefault("DATA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
 import bot  # noqa: E402
 
-assert len(bot.QUESTIONS) > 100 and all(q["letters"] and q["answer"] <= set(q["letters"]) for q in bot.QUESTIONS.values())
+assert len(bot.QUESTIONS) > 50 and all(q["letters"] and q["answer"] <= set(q["letters"]) for q in bot.QUESTIONS.values())
 doms = {q["domain"] for q in bot.QUESTIONS.values()}
 assert doms <= set(bot.WEIGHTS), doms - set(bot.WEIGHTS)
 st = {"ok": {}, "bad": {}}

@@ -1,0 +1,1626 @@
+{
+ "exam": "Claude Certified Developer - Professional (CCDV-P)",
+ "intro": "70 scenario-based questions (60 scored, 10 unscored trial items) in 120 minutes, USD 175 at Pearson VUE; pass at a scaled 720 out of 1000. Opened 17 November 2026. It tests running Claude systems in production: agent architecture, reliability and retrieval, observability, incident response, evals, cost and latency, runtime security and fleets of coding agents. Developer Foundations is recommended, not required, and its scope is assumed. Every question describes a live system with evidence from traces or tests and asks for the change that fixes the real cause, so read each domain's summary and traps first, then the notes and flashcards in weight order. The official guide sits behind the Partner Academy login; the objectives here follow public summaries of it.",
+ "start": [
+  {
+   "title": "CCDV-P exam facts and domains (TimoLabs)",
+   "url": "https://www.timolabs.dev/certifications/developer-professional",
+   "note": "Independent summary of the official guide: format, the eight domains in plain words and how the sample questions reason.",
+   "kind": "free"
+  },
+  {
+   "title": "CCDV-P skills per domain (Cert Made Easy)",
+   "url": "https://certmadeeasy.com/claude-certification/certified-developer-professional",
+   "note": "Independent: the 25 skills by domain and what the exam adds on top of Developer Foundations.",
+   "kind": "free"
+  },
+  {
+   "title": "Claude certification changes, December 2026",
+   "url": "https://youraidept.com/network/claude-certification-changes",
+   "note": "Independent: confirms CCDV-P has one guide version and is not part of the 7 December update.",
+   "kind": "free"
+  },
+  {
+   "title": "Claude Academy (Anthropic)",
+   "url": "https://academy.claude.com/",
+   "note": "Official free courses for building with Claude and the Claude API.",
+   "kind": "official"
+  },
+  {
+   "title": "Claude Developer Platform docs",
+   "url": "https://platform.claude.com/docs/en/intro",
+   "note": "Messages API, caching, batches, rate limits and Managed Agents. Agent SDK and Claude Code docs are at code.claude.com.",
+   "kind": "official"
+  }
+ ],
+ "domains": [
+  {
+   "domain": "Advanced Agent Architecture and Orchestration",
+   "weight": 17,
+   "links": [
+    {
+     "title": "How we built our multi-agent research system",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "note": "Orchestrator and workers, delegation briefs, token cost, rainbow deployments and resumable agents.",
+     "kind": "official"
+    },
+    {
+     "title": "Subagents in the SDK",
+     "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
+     "note": "What a subagent inherits, what returns to the parent, resume and maxTurns.",
+     "kind": "official"
+    },
+    {
+     "title": "Work with sessions",
+     "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+     "note": "continue, resume and fork, and how to resume on another host.",
+     "kind": "official"
+    },
+    {
+     "title": "Context editing",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+     "note": "Tool result clearing and thinking clearing, with defaults and cache effects.",
+     "kind": "official"
+    }
+   ],
+   "video": {
+    "id": "D7_ipDqhtwk",
+    "title": "How We Build Effective Agents: Barry Zhang, Anthropic",
+    "channel": "AI Engineer",
+    "min": 15
+   },
+   "diagram": "flowchart LR\n  A[User task] --> B[Lead agent plans]\n  B --> C[Subagent 1 own context]\n  B --> D[Subagent 2 own context]\n  C --> E[Condensed result or file reference]\n  D --> E\n  E --> F[Lead synthesises]\n  F --> G{Risky action?}\n  G -->|yes| H[Human approval]\n  G -->|no| I[Answer]",
+   "summary": {
+    "tests": "Whether you can design multi-agent and long-running systems that stay correct and affordable: who sees which context, how work is handed off, how a run survives a restart, and when a workflow beats an agent.",
+    "must_know": [
+     "A subagent starts with a fresh context. It gets only the Agent tool's prompt string, its own system prompt and its tools; only its final message returns to the parent.",
+     "A good delegation brief has four parts: objective, output format, tools and sources to use, and clear task boundaries.",
+     "Multi-agent systems use about 15 times the tokens of a chat; agents about 4 times. Use them for broad, parallel, high-value work, not tightly coupled tasks.",
+     "Sessions persist the conversation, not the filesystem. `continue` takes the latest session, `resume` takes an ID, `fork` copies history into a new session.",
+     "File checkpointing rewinds only Write, Edit and NotebookEdit changes. It does not undo Bash side effects or rewind the conversation.",
+     "Tool result clearing (`clear_tool_uses_20250919`) triggers at 100,000 input tokens by default and keeps the last 3 tool uses.",
+     "Tool search with `defer_loading: true` keeps a big catalog out of context; tool choice gets worse past about 30 to 50 loaded tools.",
+     "Start with the simplest design. Move from workflow to agent only when measured quality needs it, and back when traces show a fixed path."
+    ],
+    "traps": [
+     "Assuming a subagent can see the parent's conversation, so the brief leaves out file paths, errors or decisions it needs.",
+     "Restarting a failed long run from the beginning when a session resume or checkpoint would continue it.",
+     "Adding more agents to a task whose steps depend on each other or edit the same files.",
+     "Clearing or compacting context on every turn, which breaks the prompt cache each time and loses detail."
+    ]
+   },
+   "notes": [
+    {
+     "objective": "Multi-Agent Orchestration: supervisor and worker hierarchies, parallel subagents, context isolation and approval flows.",
+     "title": "Supervisor and workers: when it pays",
+     "gist": "A lead agent plans and hands independent subtasks to subagents that run in parallel, each in its own context window, then merges their condensed results.",
+     "points": [
+      "The orchestrator-worker pattern fits breadth-first work with many independent directions. It fits badly when agents must share one context or have many dependencies between them.",
+      "Token cost is the price: agents use about 4 times the tokens of a chat, multi-agent systems about 15 times. The task value must justify it.",
+      "Every subagent brief needs an objective, an output format, guidance on tools and sources, and clear task boundaries. Vague briefs cause duplicated work and gaps.",
+      "Put effort rules in the lead's prompt: one agent with 3 to 10 tool calls for a simple fact, 2 to 4 subagents for a comparison, more than 10 only for complex research.",
+      "Parallelism is the speed lever: 3 to 5 subagents at once, each calling 3 or more tools in parallel, cut research time by up to 90 percent.",
+      "For large outputs, let subagents write to a file or store and return a lightweight reference. This avoids the game of telephone through the lead."
+     ],
+     "tip": "If the scenario shows subagents repeating each other's work or missing part of the task, fix the delegation brief first. More agents or a bigger model is the distractor.",
+     "diagram": "flowchart TD\n  A[Query] --> B[Lead agent decides effort]\n  B --> C[Brief with objective, format, tools, boundaries]\n  C --> D[Subagents search in parallel]\n  D --> E[Each returns a condensed finding]\n  E --> F{Enough?}\n  F -->|no| C\n  F -->|yes| G[Lead writes the answer]",
+     "video": {
+      "id": "0HljLKVdtjo",
+      "title": "Anthropic: How to Build Multi Agent Systems",
+      "channel": "Alejandro AO",
+      "min": 38
+     },
+     "source": {
+      "title": "How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+     }
+    },
+    {
+     "objective": "Multi-Agent Orchestration: supervisor and worker hierarchies, parallel subagents, context isolation and approval flows.",
+     "title": "Context isolation and structured handoffs",
+     "gist": "The only channel from parent to subagent is the prompt string, and the only channel back is the final message, so both must be written as complete handoffs.",
+     "points": [
+      "A subagent receives its own system prompt, the Agent tool's prompt, project CLAUDE.md and its tool set. It does not receive the parent's history, tool results or system prompt.",
+      "Intermediate tool calls stay inside the subagent. The parent gets the final report only, which keeps the parent's context small.",
+      "Limit each subagent with the `tools` field, for example read-only tools for a reviewer. This is least privilege per role.",
+      "`maxTurns` caps a subagent. When it hits the cap its output is marked partial, and you can resume it with its agent ID inside the same resumed session.",
+      "Messages from inside a subagent carry `parent_tool_use_id`, which is how your code and your traces tell delegated work from the main loop.",
+      "Ask for a fixed handoff shape, such as findings, evidence, open questions and status, so the lead can merge results and spot a failed worker."
+     ],
+     "tip": "When a subagent gives a wrong answer because it lacked a fact the lead already knew, the fix is to put that fact in the delegation prompt. Sharing the whole parent history is the distractor.",
+     "diagram": "flowchart LR\n  A[Parent context] -->|prompt string only| B[Subagent fresh context]\n  B --> C[Many tool calls stay inside]\n  C --> D[Final message]\n  D -->|only this returns| A",
+     "video": null,
+     "source": {
+      "title": "Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+     }
+    },
+    {
+     "objective": "Durable Execution and State Management: agents that survive interruption, restart and a model version change.",
+     "title": "Sessions, checkpoints and resumable runs",
+     "gist": "Durability comes from saving state outside the context window: the session transcript, file checkpoints, and progress files that a fresh context can read.",
+     "points": [
+      "Sessions persist the conversation, not the filesystem. `continue` picks the most recent session in the directory, `resume` takes a session ID, `fork` copies the history into a new session.",
+      "Session files are local to the machine. To resume on another host, attach a session store or move the file, and run from the same working directory.",
+      "A run that ended with `error_max_turns` or `error_max_budget_usd` can be resumed with a higher limit instead of starting again.",
+      "File checkpointing tracks only Write, Edit and NotebookEdit. `rewindFiles()` restores files; it does not rewind the conversation or undo Bash commands.",
+      "For work across many context windows, use an initializer run that writes a feature list, a progress file and an init script, then sessions that do one feature each and commit to git.",
+      "Agents may be mid-run during a deploy. Shift traffic gradually between versions, and pin each session to an agent version and a model ID, so a release does not break running work."
+     ],
+     "tip": "A stem about an agent that lost hours of work after a crash wants resume from saved state. Retrying the whole task, or a longer context window, is wrong.",
+     "diagram": "flowchart LR\n  A[Run starts] --> B[Session transcript saved]\n  B --> C[File checkpoint per turn]\n  C --> D{Crash or limit?}\n  D -->|yes| E[Resume by session ID]\n  E --> F[Read progress file and git log]\n  F --> B\n  D -->|no| G[Done]",
+     "video": {
+      "id": "5H-QTtD991A",
+      "title": "Effective harnesses for long-running agents (feat. Anthropic)",
+      "channel": "AI Papers",
+      "min": 6
+     },
+     "source": {
+      "title": "Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+     }
+    },
+    {
+     "objective": "Architecture Selection at Scale: move a running system between workflow and agentic patterns on production evidence.",
+     "title": "Workflow or agent: change only on evidence",
+     "gist": "A workflow follows code paths you wrote; an agent chooses its own steps. Pick the simplest one that meets the quality bar and move only when production data says so.",
+     "points": [
+      "Workflows orchestrate LLM calls through predefined code paths. Agents direct their own process and tool use. Agents trade latency and cost for better performance on open tasks.",
+      "The five workflow patterns are prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer.",
+      "Move toward an agent when you cannot predict the subtasks, for example how many files a change touches.",
+      "Move back toward a workflow when traces show the agent taking the same path every time, or when cost and latency targets are missed with no quality gain.",
+      "Agents need stopping conditions such as a maximum number of iterations, testing in a sandbox, and guardrails, because errors compound over many steps.",
+      "Decide with numbers: task success, cost per task and latency per task, measured on the same eval set before and after the change."
+     ],
+     "tip": "When two options both work, the exam prefers the simpler one that meets the stated target. An answer that adds agents or autonomy without a measured need is usually the distractor.",
+     "diagram": "flowchart TD\n  A[Production data: cost, quality, latency] --> B{Steps predictable?}\n  B -->|yes| C[Workflow with fixed code path]\n  B -->|no| D[Agent with tool loop]\n  C --> E{Quality target met?}\n  E -->|no| D\n  D --> F{Same path every run?}\n  F -->|yes| C",
+     "video": null,
+     "source": {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+     }
+    },
+    {
+     "objective": "Context and Memory Architecture: compaction, persistent memory and keeping large tool catalogs out of context.",
+     "title": "Context policy: clear, compact, remember, defer",
+     "gist": "Context is a finite resource. Clear stale tool results, summarise old turns, store facts in memory files and load tools only when needed.",
+     "points": [
+      "Tool result clearing (`clear_tool_uses_20250919`) runs on the server. Defaults: trigger at 100,000 input tokens, keep the last 3 tool uses. `exclude_tools` protects results you must keep.",
+      "Clearing breaks the cached prefix, so set `clear_at_least` to make each clear worth a new cache write.",
+      "Compaction replaces old turns with a summary. On demand, you send a request with the `compaction` parameter. At a threshold, `compact_20260112` fires at 150,000 input tokens by default.",
+      "Custom compaction `instructions` replace the default summary prompt completely. Use them when the default drops something a later turn needs.",
+      "The memory tool (`memory_20250818`) is client-side: Claude asks for file operations under `/memories` and your handler runs them. The handler must reject paths outside that directory.",
+      "Tool search with `defer_loading: true` loads 3 to 5 tools on demand. It cuts definition tokens by over 85 percent and keeps tool choice accurate past 30 to 50 tools."
+     ],
+     "tip": "Match the tool to the symptom: old tool output filling the window means tool result clearing; a long dialogue means compaction; facts needed next week mean memory; hundreds of tools mean tool search.",
+     "diagram": "flowchart TD\n  A[Context near limit] --> B{What fills it?}\n  B -->|old tool results| C[Tool result clearing]\n  B -->|long conversation| D[Compaction summary]\n  B -->|facts for later sessions| E[Memory tool files]\n  B -->|tool definitions| F[Tool search with defer_loading]",
+     "video": null,
+     "source": {
+      "title": "Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+     }
+    }
+   ],
+   "cards": [
+    {
+     "q": "What does a subagent receive from its parent by default?",
+     "a": "Only the Agent tool's prompt string, plus its own system prompt, project CLAUDE.md and tools. No parent history, tool results or system prompt."
+    },
+    {
+     "q": "Which four things must a delegation brief to a subagent contain?",
+     "a": "An objective, an output format, guidance on tools and sources, and clear task boundaries."
+    },
+    {
+     "q": "Roughly how many more tokens do multi-agent systems use than chat?",
+     "a": "About 15 times. Single agents use about 4 times. So the task must be valuable and parallel enough to pay for it."
+    },
+    {
+     "q": "Which tasks suit a multi-agent design poorly?",
+     "a": "Tasks where agents must share the same context or have many dependencies between them, such as tightly coupled edits."
+    },
+    {
+     "q": "What is the difference between continue, resume and fork for SDK sessions?",
+     "a": "Continue uses the most recent session in the directory. Resume takes a specific session ID. Fork copies the history into a new session."
+    },
+    {
+     "q": "What does file checkpointing not restore?",
+     "a": "Changes made by Bash commands, and the conversation itself. It tracks only Write, Edit and NotebookEdit."
+    },
+    {
+     "q": "How do you resume an Agent SDK session on a different host?",
+     "a": "Attach a session store adapter or move the session file, and run from a working directory that matches the original."
+    },
+    {
+     "q": "What are the defaults for tool result clearing?",
+     "a": "It triggers at 100,000 input tokens and keeps the 3 most recent tool uses. Use exclude_tools to protect specific tools."
+    },
+    {
+     "q": "An agent has 300 tools and often picks the wrong one. Which feature helps?",
+     "a": "The tool search tool with defer_loading: true, so only a few relevant tools load per request."
+    },
+    {
+     "q": "When should a running agent be turned back into a workflow?",
+     "a": "When traces show it takes the same path each run, or cost and latency targets fail without a quality gain."
+    },
+    {
+     "q": "Why can a normal deploy break long-running agents, and what avoids it?",
+     "a": "Agents may be mid-run on the old version. Shift traffic gradually so old and new versions run side by side."
+    },
+    {
+     "q": "Where must an agent's memory tool handler be careful?",
+     "a": "It runs client-side, so it must validate every path and reject anything outside the /memories directory."
+    }
+   ]
+  },
+  {
+   "domain": "Production Integration, Reliability, and Knowledge Grounding",
+   "weight": 20,
+   "links": [
+    {
+     "title": "Claude API errors",
+     "url": "https://platform.claude.com/docs/en/api/errors",
+     "note": "Status codes, error codes, the SDK retry rules and request IDs.",
+     "kind": "official"
+    },
+    {
+     "title": "Refusals and fallback",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+     "note": "stop_details, server-side and client-side fallback, and how refusals are billed.",
+     "kind": "official"
+    },
+    {
+     "title": "Rate limits",
+     "url": "https://platform.claude.com/docs/en/api/rate-limits",
+     "note": "RPM, ITPM and OTPM, cache-aware limits, spend caps, ramp limits and workspace limits.",
+     "kind": "official"
+    },
+    {
+     "title": "Contextual Retrieval",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "note": "Chunking, embeddings plus BM25, reranking, and the measured gains.",
+     "kind": "official"
+    }
+   ],
+   "video": {
+    "id": "tmiBae2goJM",
+    "title": "The Best RAG Technique Yet? Anthropic's Contextual Retrieval Explained!",
+    "channel": "Prompt Engineering",
+    "min": 16
+   },
+   "diagram": "flowchart TD\n  A[Response or error] --> B{HTTP status}\n  B -->|429 with retry-after| C[Wait, then retry with backoff]\n  B -->|529 or 5xx| D[Backoff, then circuit breaker or fallback]\n  B -->|400 class| E[Fix the request, do not retry]\n  B -->|200| F{stop_reason}\n  F -->|max_tokens| G[Raise limit or continue]\n  F -->|refusal| H[Read stop_details, fallback model]\n  F -->|end_turn| I[Use the answer]",
+   "summary": {
+    "tests": "Whether a Claude service stays up and correct under load and change: handling each failure class its own way, living inside rate limits, rolling out models, prompts and MCP servers safely, and grounding answers in retrieved sources.",
+    "must_know": [
+     "Errors and stop reasons are different things. A 429, 529 or 5xx is an HTTP error; `refusal`, `max_tokens` and `model_context_window_exceeded` arrive on HTTP 200.",
+     "A refusal carries `stop_details.category`. Retry it on a fallback model, not on the same one. Server-side fallback fires only on refusals, never on rate limits or overload.",
+     "The SDK retries twice by default: connection errors, 408, 409, 429 and 5xx. It follows `x-should-retry` and `retry-after`, else backs off from 0.5 to 8 seconds.",
+     "A spend-cap 429 has no `retry-after` and its error code is `enforced_spend_limit_reached`. Retrying it never works.",
+     "Rate limits are RPM, ITPM and OTPM per model class, on a token bucket. Cached input tokens do not count toward ITPM by default.",
+     "Model IDs are pinned snapshots, including the dateless ones. Behaviour changes only when you change the ID. Retirement gets at least 60 days' notice.",
+     "Hybrid retrieval joins embeddings and BM25. Contextual retrieval cut failed retrievals by 49 percent, and by 67 percent with a reranker.",
+     "A knowledge base under about 200,000 tokens can go straight into a cached prompt with no RAG."
+    ],
+    "traps": [
+     "One retry path for everything, so refusals and length stops are retried like rate limits and cost rises with no gain.",
+     "Raising `max_tokens` or switching model to fix a 429, or adding retries to fix a truncated answer.",
+     "Blaming the model for a wrong answer before checking whether the right chunk was retrieved at all.",
+     "Treating a dateless model ID as an alias that upgrades by itself."
+    ]
+   },
+   "notes": [
+    {
+     "objective": "Reliability Engineering for Claude Services: retries, backoff, circuit breakers and fallbacks that tell failure classes apart.",
+     "title": "Classify the error before you retry",
+     "gist": "Each HTTP error has its own right response: wait, back off, fail over or fix the request. One blanket retry loop is the classic production bug.",
+     "points": [
+      "429 `rate_limit_error`: wait for `retry-after`, then retry. 529 `overloaded_error` and 500: back off with jitter. 504 timeout: move long requests to streaming.",
+      "Do not retry 400-class request errors. A spend limit you set yourself returns 400; the tier's monthly spend cap returns 429 with no `retry-after`.",
+      "Read `error.details.error_code` to split a 429: `enforced_spend_limit_reached` is the spend cap and `ramp_limit_exceeded` is a ramp limit after a sharp rise in traffic.",
+      "The SDK retries twice by default (`max_retries`). It obeys `x-should-retry` and `retry-after`, else uses exponential backoff from 0.5 to 8 seconds.",
+      "An error can arrive inside a stream after the 200. The SDK does not retry a stream error, so your code must catch it.",
+      "Add a circuit breaker and a degraded mode around the client: after repeated failures stop calling, serve a cached or simpler answer, and probe before closing the breaker."
+     ],
+     "tip": "First ask which class the failure is. More retries with a wider backoff window sounds safe but is the distractor when the traces mix rate limits with other stop types.",
+     "diagram": "flowchart TD\n  A[HTTP error] --> B{Status}\n  B -->|429| C{error_code}\n  C -->|none| D[Honour retry-after]\n  C -->|spend limit reached| E[Stop and alert, no retry]\n  B -->|529 or 500| F[Backoff with jitter]\n  F --> G{Still failing?}\n  G -->|yes| H[Open circuit, degrade or fail over]\n  B -->|400 class| I[Fix request]",
+     "video": {
+      "id": "ERILxtGx7d0",
+      "title": "How to Make Your AI App Reliable: Retries, Backoff, Fallback Models",
+      "channel": "Kristian",
+      "min": 7
+     },
+     "source": {
+      "title": "Claude API errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+     }
+    },
+    {
+     "objective": "Reliability Engineering for Claude Services: retries, backoff, circuit breakers and fallbacks that tell failure classes apart.",
+     "title": "Stop reasons are not errors: refusal, length, context",
+     "gist": "A 200 response still needs a branch on `stop_reason`. A refusal, a length stop and a full context window each need a different action.",
+     "points": [
+      "`max_tokens`: the answer is cut. Raise `max_tokens` or continue the response. A different model does not help.",
+      "`refusal`: a safety classifier declined. `stop_details.category` names the policy area. Retry on another Claude model, and discard any partial output.",
+      "Server-side fallback (beta): set `fallbacks` to `\"default\"` or to a list of up to three models. It fires only on a classifier decline; a rate limit, overload or server error comes back as it is.",
+      "A `reasoning_extraction` refusal has no fallback model. Change the prompt instead.",
+      "`model_context_window_exceeded`: treat the output as truncated and shrink the input. `pause_turn`: send the assistant content back unchanged to continue a server-tool loop.",
+      "Some refusal categories are billed even before any output, and a fallback adds a second request, so track refusal rate and fallback cost as metrics."
+     ],
+     "tip": "For a retry path that mixes rate limits, cut-off answers and refusals, choose the option that branches on error type and `stop_reason`. Sending everything to a second model is the trap.",
+     "diagram": "flowchart TD\n  A[HTTP 200] --> B{stop_reason}\n  B -->|end_turn| C[Use it]\n  B -->|max_tokens| D[Raise limit or continue]\n  B -->|refusal| E[Read stop_details.category]\n  E --> F[Retry on fallback model]\n  B -->|model_context_window_exceeded| G[Trim or compact input]\n  B -->|pause_turn| H[Resend assistant content]",
+     "video": null,
+     "source": {
+      "title": "Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+     }
+    },
+    {
+     "objective": "Scale and Throughput Management: rate limits, queues, backpressure, batch pipelines and multi-tenant quotas.",
+     "title": "Rate limits, queues and batch pipelines",
+     "gist": "Find the binding limit first: requests, input tokens or output tokens per minute. Then shape traffic with queues, caching, workspaces and batch.",
+     "points": [
+      "Limits are RPM, ITPM and OTPM per model class, enforced with a token bucket that refills continuously. 60 RPM can be enforced as 1 per second, so bursts fail.",
+      "By default only uncached input counts toward ITPM. Cache reads are free against the limit, so a high cache hit rate raises real throughput.",
+      "OTPM counts tokens actually generated. A high `max_tokens` does not use up the limit.",
+      "Read the `anthropic-ratelimit-*-remaining` and `retry-after` headers to drive a client-side queue. Apply backpressure and shed low-priority work before the API does it for you.",
+      "Workspace limits cap one tenant or team below the organization limit. The organization limit always applies on top.",
+      "The Message Batches API has its own limits and no ramp limits: 50 percent cheaper, up to 100,000 requests or 256 MB, most done within 1 hour, expiry at 24 hours, results kept 29 days."
+     ],
+     "tip": "If the stem shows 429s on input tokens with a large repeated prefix, the answer is prompt caching, since cached reads do not count toward ITPM. Asking for a higher tier is the slower distractor.",
+     "diagram": "flowchart LR\n  A[Incoming work] --> B{Needs an answer now?}\n  B -->|no| C[Message Batches API]\n  B -->|yes| D[Priority queue]\n  D --> E{Tokens remaining?}\n  E -->|yes| F[Send request]\n  E -->|no| G[Backpressure: delay or shed]\n  F --> H[Update from ratelimit headers]\n  H --> E",
+     "video": null,
+     "source": {
+      "title": "Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+     }
+    },
+    {
+     "objective": "Production MCP and Change Management: versioning, progressive rollout and rollback for MCP servers, models and prompts.",
+     "title": "Change management: models, prompts and MCP servers",
+     "gist": "Treat a model ID, a prompt and an MCP tool list as versioned artefacts. Roll each out gradually behind an eval gate and keep the old version ready.",
+     "points": [
+      "Every model ID is a pinned snapshot. Dateless IDs from the 4.6 generation on are also fixed; they are not pointers to the newest model.",
+      "A deprecated model keeps working until its retirement date, with at least 60 days' notice. After retirement the Messages API returns 404 `not_found_error`.",
+      "Export usage by API key and model from the Console to find every caller still on a deprecated model before the date.",
+      "Roll out a new model or prompt in stages: offline evals, then a small share of traffic, then compare quality, cost, latency and refusal rate, with a one-step rollback.",
+      "The MCP connector needs a public HTTPS server and supports tool calls only. Allowlist or denylist tools in the `mcp_toolset` so a server update cannot add tools unnoticed.",
+      "A new model can change stop reasons, refusal behaviour and token counts, so re-check fallback logic and `max_tokens` budgets during a migration."
+     ],
+     "tip": "When behaviour changed after a model update, look for what the team changed: the model ID, prompt or tool list. A pinned ID does not drift, so silent model change is the wrong explanation.",
+     "diagram": "flowchart LR\n  A[New model ID, prompt or MCP version] --> B[Offline eval gate]\n  B -->|pass| C[Small traffic share]\n  C --> D{Quality, cost, latency ok?}\n  D -->|yes| E[Widen in steps]\n  D -->|no| F[Roll back to pinned version]\n  B -->|fail| F",
+     "video": null,
+     "source": {
+      "title": "Model IDs and versioning",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+     }
+    },
+    {
+     "objective": "Retrieval and Knowledge Grounding at Scale: agentic search versus RAG, chunking, hybrid search, reranking and citations.",
+     "title": "Retrieval pipeline: chunk, embed, BM25, rerank",
+     "gist": "Retrieval fails in stages. Know what each stage does so you can say which one lost the answer.",
+     "points": [
+      "If the knowledge base is under about 200,000 tokens, skip RAG: put it all in the prompt and cache it.",
+      "Chunks are usually a few hundred tokens. A chunk that loses its context, such as which company or which quarter, will not be found or will be misused.",
+      "Embeddings match meaning; BM25 matches exact terms such as error codes and IDs. Hybrid search runs both and merges the lists with rank fusion.",
+      "Contextual retrieval adds 50 to 100 tokens of chunk-specific context before embedding and BM25 indexing: 35 percent fewer failed retrievals with embeddings, 49 percent with both, 67 percent with reranking.",
+      "Reranking: fetch a wide set, about 150 chunks, score them against the query, and pass only the top 20 to the model. It costs some latency.",
+      "Citations return `cited_text` pointers to your documents and do not count as output tokens. They cannot be combined with structured outputs."
+     ],
+     "tip": "Diagnose by stage: was the fact in a chunk, was the chunk retrieved, was it ranked into the top results, did the model use it? Changing the generation prompt first is the common wrong move.",
+     "diagram": "flowchart LR\n  A[Documents] --> B[Chunk and add context]\n  B --> C[Embedding index]\n  B --> D[BM25 index]\n  E[Query] --> C\n  E --> D\n  C --> F[Rank fusion]\n  D --> F\n  F --> G[Rerank top 150 to top 20]\n  G --> H[Answer with citations]",
+     "video": {
+      "id": "XvKiTfd6Xvo",
+      "title": "The Complete Guide to Hybrid Search in RAG (BM25 + Embeddings + Reranker)",
+      "channel": "Dave Ebbelaar",
+      "min": 59
+     },
+     "source": {
+      "title": "Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+     }
+    },
+    {
+     "objective": "Retrieval and Knowledge Grounding at Scale: agentic search versus RAG, chunking, hybrid search, reranking and citations.",
+     "title": "Agentic search or RAG",
+     "gist": "RAG fetches context before the model runs. Agentic search lets the model fetch what it needs with tools while it works. Many systems use both.",
+     "points": [
+      "Pre-inference retrieval is fast and cheap per request but only as good as the index and the first query.",
+      "Just-in-time retrieval keeps light references such as file paths, queries and links, and loads data through tools at run time. It is slower and uses more tokens but follows leads.",
+      "A hybrid design loads a small stable set up front and lets the agent explore the rest. It suits content that changes less often, such as legal or finance material.",
+      "Tokenisation matters to both: embedding models and BM25 split text differently, so rare identifiers and code often need lexical search or a domain embedding model.",
+      "Anthropic has no embedding model of its own. Its docs point to Voyage AI, which has general, code and domain models and rerankers."
+     ],
+     "tip": "Choose agentic search when the question needs several hops or the corpus changes constantly. Choose RAG when latency and cost per request are tight and one lookup is enough.",
+     "diagram": "flowchart TD\n  A[Question] --> B{One lookup enough and latency tight?}\n  B -->|yes| C[RAG: retrieve then answer]\n  B -->|no| D[Agentic search with tools]\n  D --> E[Follow references just in time]\n  C --> F[Answer]\n  E --> F",
+     "video": null,
+     "source": {
+      "title": "Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+     }
+    }
+   ],
+   "cards": [
+    {
+     "q": "A retry path sends every failure to a second model. Costs jump and answers are cut short. What is the fix?",
+     "a": "Branch by failure class: wait on 429, raise max_tokens for length stops, and send only refusals to a fallback model."
+    },
+    {
+     "q": "How does a refusal arrive from the API?",
+     "a": "As a normal HTTP 200 with stop_reason refusal. stop_details.category names the policy area."
+    },
+    {
+     "q": "What triggers server-side fallback?",
+     "a": "Only a safety classifier decline. Rate limits, overloads and server errors are returned to you unchanged."
+    },
+    {
+     "q": "How do you tell a spend-cap 429 from a rate-limit 429?",
+     "a": "The spend cap has no retry-after header and error_code enforced_spend_limit_reached. Retrying it keeps failing."
+    },
+    {
+     "q": "What does the SDK retry by default, and how many times?",
+     "a": "Twice. Connection errors, timeouts, 408, 409, 429 and 5xx, following x-should-retry and retry-after."
+    },
+    {
+     "q": "Which input tokens count toward the ITPM limit by default?",
+     "a": "Uncached input and cache writes. Tokens read from the cache do not count."
+    },
+    {
+     "q": "Does a dateless model ID such as claude-sonnet-4-6 update itself to newer versions?",
+     "a": "No. It is a pinned snapshot. Behaviour changes only when you change the ID."
+    },
+    {
+     "q": "What happens to requests after a model is retired?",
+     "a": "They fail. The Messages API returns 404 not_found_error. Anthropic gives at least 60 days' notice first."
+    },
+    {
+     "q": "Why combine BM25 with embeddings?",
+     "a": "Embeddings catch meaning but can miss exact strings like error codes. BM25 matches the exact terms. Rank fusion merges both."
+    },
+    {
+     "q": "What does contextual retrieval add to each chunk, and what was the gain?",
+     "a": "50 to 100 tokens of chunk-specific context before indexing. Failed retrievals fell 49 percent, or 67 percent with reranking."
+    },
+    {
+     "q": "When can you skip RAG completely?",
+     "a": "When the knowledge base is under about 200,000 tokens. Put it in the prompt and use prompt caching."
+    },
+    {
+     "q": "An answer is wrong but the right passage was in the top results. Which stage failed?",
+     "a": "Generation or grounding, not retrieval. Check the prompt, context order and citations."
+    },
+    {
+     "q": "Which Message Batches limits matter for pipeline design?",
+     "a": "100,000 requests or 256 MB per batch, expiry at 24 hours, results kept 29 days, half price."
+    }
+   ]
+  },
+  {
+   "domain": "Observability and Production Monitoring",
+   "weight": 12,
+   "links": [
+    {
+     "title": "Observability with OpenTelemetry",
+     "url": "https://code.claude.com/docs/en/agent-sdk/observability",
+     "note": "Agent SDK traces, metrics and events, span names and trace context.",
+     "kind": "official"
+    },
+    {
+     "title": "Claude Code monitoring (OpenTelemetry)",
+     "url": "https://code.claude.com/docs/en/monitoring-usage",
+     "note": "Every metric, event and attribute, and the variables that gate content logging.",
+     "kind": "official"
+    },
+    {
+     "title": "Usage and Cost API",
+     "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-api",
+     "note": "Token and cost reports by model, workspace, API key and service tier.",
+     "kind": "official"
+    },
+    {
+     "title": "API and data retention",
+     "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+     "note": "Zero data retention, what it covers and what is retained anyway.",
+     "kind": "official"
+    }
+   ],
+   "video": {
+    "id": "JsCCrBF7F1g",
+    "title": "LLM Observability, Evaluation, Experimentation Platform (Dat Ngo, Arize)",
+    "channel": "AI Engineer",
+    "min": 17
+   },
+   "diagram": "flowchart LR\n  A[Agent run] --> B[Spans: interaction, llm_request, tool]\n  A --> C[Metrics: tokens, cost, cache]\n  A --> D[Events: prompt, API error, tool result]\n  B --> E[Collector]\n  C --> E\n  D --> E\n  E --> F[Dashboards and SLOs]\n  E --> G[Alerts on burn rate and drift]",
+   "summary": {
+    "tests": "Whether you can see what a Claude system is doing: trace every loop and tool call, measure tokens, cost and cache use, respect privacy limits on what is logged, and turn the data into SLOs, alerts and drift checks.",
+    "must_know": [
+     "Agent SDK and Claude Code telemetry is off until `CLAUDE_CODE_ENABLE_TELEMETRY=1` and an exporter are set. Traces also need `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`.",
+     "Span tree: `claude_code.interaction` wraps `claude_code.llm_request` and `claude_code.tool`. Subagent spans nest under the parent's tool span.",
+     "Prompt text, tool inputs and tool content are redacted by default. `OTEL_LOG_USER_PROMPTS`, `OTEL_LOG_TOOL_DETAILS` and `OTEL_LOG_TOOL_CONTENT` opt in.",
+     "Cache health is in `usage`: `cache_read_input_tokens` against `cache_creation_input_tokens` and `input_tokens`. Both cache fields at zero means nothing was cached.",
+     "SDK cost fields such as `total_cost_usd` are client-side estimates. The Usage and Cost API is the source for reconciliation.",
+     "Zero data retention limits what Anthropic stores. It does not cover every feature, and flagged content may be kept for up to 2 years.",
+     "Define SLIs for availability, latency, quality and cost, set SLO targets, and alert on error-budget burn rather than single failures.",
+     "Averages hide cohorts. Slice traces by model, prompt version, tenant, tool and platform to find the failing group."
+    ],
+    "traps": [
+     "Logging full prompts and tool output by default in a regulated system, or assuming ZDR makes your own trace store compliant.",
+     "Watching only error rate and latency, so a quality regression with HTTP 200 responses goes unseen.",
+     "Using the SDK's estimated cost as billing truth.",
+     "Reading single traces one by one for a problem that only shows as a pattern across many."
+    ]
+   },
+   "notes": [
+    {
+     "objective": "Telemetry and Instrumentation: traces for agent loops and tool calls, token and cost metrics, cache diagnostics and structured logs.",
+     "title": "Trace the agent loop with OpenTelemetry",
+     "gist": "Each prompt becomes one trace whose spans show every model request and tool call, so you can see where time, tokens and failures sit.",
+     "points": [
+      "Three signals: metrics (tokens, cost, sessions), log events (prompt, API request, API error, tool result) and traces (beta). Each has its own exporter variable.",
+      "`claude_code.interaction` is one turn of the loop. Under it sit `claude_code.llm_request` with model, latency and token counts, and `claude_code.tool` with child spans for permission wait and execution.",
+      "Subagent spans nest under the parent's tool span, so a whole delegation chain is one trace.",
+      "The SDK passes W3C trace context (`TRACEPARENT`) into the agent process, so the agent run appears inside your application's own trace.",
+      "Set `service.name` and `OTEL_RESOURCE_ATTRIBUTES` per agent and per end user or tenant. By default the identity attributes name your service credential, not the end user.",
+      "Short-lived runs can lose data: metrics export every 60 seconds and traces and logs every 5 seconds by default. Lower the intervals for batch jobs and serverless."
+     ],
+     "tip": "If a scenario cannot tell whether slowness is the model or a tool, the answer is span-level tracing of the loop. More application logs or a bigger timeout is the distractor.",
+     "diagram": "flowchart TD\n  A[Your app span] --> B[claude_code.interaction]\n  B --> C[claude_code.llm_request]\n  B --> D[claude_code.tool]\n  D --> E[blocked_on_user]\n  D --> F[execution]\n  D --> G[Subagent llm_request and tool spans]",
+     "video": {
+      "id": "crEyMDJ4Bp0",
+      "title": "LLM Observability with OpenTelemetry - Ultimate Guide",
+      "channel": "Agenta AI",
+      "min": 9
+     },
+     "source": {
+      "title": "Observability with OpenTelemetry",
+      "url": "https://code.claude.com/docs/en/agent-sdk/observability"
+     }
+    },
+    {
+     "objective": "Telemetry and Instrumentation: traces for agent loops and tool calls, token and cost metrics, cache diagnostics and structured logs.",
+     "title": "Token, cost and cache diagnostics",
+     "gist": "The `usage` block on every response is the raw material for cost and cache dashboards. Know which field means what.",
+     "points": [
+      "`input_tokens` counts only tokens after the last cache breakpoint. Total input is that plus `cache_creation_input_tokens` plus `cache_read_input_tokens`.",
+      "If both cache fields are zero the prompt was not cached, often because it is below the model's minimum cacheable length. No error is returned.",
+      "A falling read share points to a changed prefix: edited tool definitions, a timestamp before the breakpoint, or a changed `tool_choice`, thinking or effort setting.",
+      "In the Agent SDK, messages from one step share an ID and usage, so count each ID once. Use `model_usage` on the result for totals that include subagents.",
+      "`total_cost_usd` is a local estimate from a bundled price table. Reconcile with the Usage and Cost API, which buckets by 1 minute, 1 hour or 1 day and groups by model, workspace or API key.",
+      "Log the `request-id` header with each call. Support needs it, and it joins your logs to Anthropic's."
+     ],
+     "tip": "A sudden cost rise with flat traffic and flat output tokens usually means cache misses. Check cache read tokens before you blame the model or the users.",
+     "diagram": "flowchart LR\n  A[Response usage] --> B[input_tokens]\n  A --> C[cache_creation_input_tokens]\n  A --> D[cache_read_input_tokens]\n  A --> E[output_tokens]\n  C --> F[Cache hit rate]\n  D --> F\n  B --> F\n  F --> G{Rate dropped?}\n  G -->|yes| H[Find what changed in the prefix]",
+     "video": null,
+     "source": {
+      "title": "Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+     }
+    },
+    {
+     "objective": "Telemetry and Instrumentation: traces for agent loops and tool calls, token and cost metrics, cache diagnostics and structured logs.",
+     "title": "What you may capture: redaction and ZDR",
+     "gist": "Decide content logging on purpose. Telemetry redacts content by default, and data retention agreements limit Anthropic's storage, not yours.",
+     "points": [
+      "Claude Code and Agent SDK telemetry redacts prompt text, tool inputs and tool content unless you set `OTEL_LOG_USER_PROMPTS=1`, `OTEL_LOG_TOOL_DETAILS=1` or `OTEL_LOG_TOOL_CONTENT=1`.",
+      "`OTEL_LOG_RAW_API_BODIES` exports full request and response bodies, which can hold the whole conversation. Treat it as a debugging switch, not a default.",
+      "Under zero data retention Anthropic does not store prompts or responses at rest after the response is returned. It is arranged per organization.",
+      "ZDR covers only eligible features. Features that must store data, such as code execution, are outside it, so check the eligibility table for each feature you use.",
+      "Content flagged by trust and safety systems may be retained for up to 2 years even under ZDR.",
+      "Your own traces and logs are your responsibility: redact PII before export, set retention, and restrict who can read content-bearing spans."
+     ],
+     "tip": "For a privacy-bound system, pick metadata-only telemetry with tokens, latency, tool names and outcome, plus opt-in sampled content with redaction. Full capture is the trap.",
+     "diagram": "flowchart TD\n  A[Span or event] --> B{Content gate set?}\n  B -->|no| C[Metadata only: tokens, latency, tool name]\n  B -->|yes| D[Redact PII]\n  D --> E[Store with short retention and access control]\n  C --> F[Dashboards]\n  E --> F",
+     "video": null,
+     "source": {
+      "title": "API and data retention",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention"
+     }
+    },
+    {
+     "objective": "Production Monitoring and Alerting: SLIs, SLOs, alerts, dashboards and quality drift detection.",
+     "title": "SLOs, drift and failure cohorts",
+     "gist": "An LLM service needs quality and cost indicators next to uptime and latency, and they must be sliced, because failures often hit a small group hard.",
+     "points": [
+      "Useful SLIs: success rate without errors, time to first token and total latency, sampled quality score or task success, refusal rate, cache hit rate and cost per task.",
+      "An SLO is a target for an SLI over a window. Alert on how fast the error budget burns, with a fast and a slow window, so one failure does not page anyone.",
+      "Model IDs are pinned, so drift after an update comes from what changed around the model: the ID you chose, prompts, tools, retrieval data, traffic mix or infrastructure.",
+      "Run a fixed quality eval continuously against production, not only before release. Anthropic's own postmortem names this as the missing control.",
+      "In that incident a routing bug hit 0.8 percent of requests, then a load-balancing change raised it to 16 percent at the worst hour. Aggregate quality looked noisy, not broken.",
+      "Group failing traces into cohorts by model, platform, prompt version, tenant and tool. Compare each cohort's rate with the baseline to find the cause."
+     ],
+     "tip": "When the aggregate metric looks fine but users complain, the answer is to segment the traces into cohorts. A wider average or a longer window hides the problem further.",
+     "diagram": "flowchart LR\n  A[Sampled production traces] --> B[Score quality and tag metadata]\n  B --> C[SLI per cohort]\n  C --> D{Budget burning fast?}\n  D -->|yes| E[Alert and open incident]\n  D -->|no| F[Trend for drift]\n  F --> G[Compare with pre-change baseline]",
+     "video": null,
+     "source": {
+      "title": "A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+     }
+    }
+   ],
+   "cards": [
+    {
+     "q": "Which variables turn on Agent SDK or Claude Code traces?",
+     "a": "CLAUDE_CODE_ENABLE_TELEMETRY=1, an exporter such as OTEL_TRACES_EXPORTER=otlp, and CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1."
+    },
+    {
+     "q": "Name the three main spans in an agent trace.",
+     "a": "claude_code.interaction for the turn, claude_code.llm_request for each API call, claude_code.tool for each tool call."
+    },
+    {
+     "q": "Where do a subagent's spans appear in the trace?",
+     "a": "Nested under the parent agent's claude_code.tool span, so the delegation chain is one trace."
+    },
+    {
+     "q": "Is prompt text exported in telemetry by default?",
+     "a": "No. It is redacted unless OTEL_LOG_USER_PROMPTS=1 is set. Tool details and content have their own gates."
+    },
+    {
+     "q": "How do you compute total input tokens when caching is on?",
+     "a": "input_tokens plus cache_creation_input_tokens plus cache_read_input_tokens. input_tokens alone is only the uncached tail."
+    },
+    {
+     "q": "Both cache usage fields are zero on a request marked with cache_control. Why?",
+     "a": "The prefix was below the model's minimum cacheable length, so it was processed without caching and no error was raised."
+    },
+    {
+     "q": "Is total_cost_usd from the Agent SDK billing truth?",
+     "a": "No. It is a client-side estimate. Reconcile with the Usage and Cost API."
+    },
+    {
+     "q": "What does zero data retention not protect?",
+     "a": "Features outside the eligibility list, content flagged by safety systems (kept up to 2 years), and your own logs."
+    },
+    {
+     "q": "Why alert on error-budget burn rate instead of each error?",
+     "a": "It ties alerts to the SLO, pages only when the target is at risk, and ignores isolated failures."
+    },
+    {
+     "q": "Aggregate quality is flat but one tenant complains. What analysis finds it?",
+     "a": "Failure cohorts: slice traces by tenant, model, prompt version, tool and platform and compare rates."
+    },
+    {
+     "q": "Why can short batch jobs lose telemetry?",
+     "a": "Exports are batched: metrics every 60 seconds, traces and logs every 5. A killed process drops the buffer."
+    }
+   ]
+  },
+  {
+   "domain": "Advanced Debugging and Incident Response",
+   "weight": 10,
+   "links": [
+    {
+     "title": "A postmortem of three recent issues",
+     "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues",
+     "note": "A real quality incident: overlapping causes, slow detection and what changed after.",
+     "kind": "official"
+    },
+    {
+     "title": "How we built our multi-agent research system",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "note": "Why agent errors compound, and tracing as the debugging tool.",
+     "kind": "official"
+    },
+    {
+     "title": "Stop reasons and fallback",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+     "note": "Each stop_reason and the correct handling.",
+     "kind": "official"
+    },
+    {
+     "title": "Demystifying evals for AI agents",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "note": "Turning failures into eval tasks and reading transcripts.",
+     "kind": "official"
+    }
+   ],
+   "video": {
+    "id": "oq-vlNNEN2k",
+    "title": "How we debug AI agents using AI agents (real trace debugging workflows)",
+    "channel": "Arize AI",
+    "min": 6
+   },
+   "diagram": "flowchart TD\n  A[Bad outcome] --> B[Read the full transcript]\n  B --> C{Where does it first go wrong?}\n  C -->|wrong or missing input data| D[Data or retrieval]\n  C -->|tool error or bad result| E[Tool]\n  C -->|history dropped or truncated| F[Harness]\n  C -->|good inputs, bad reasoning| G[Model output or prompt]\n  D --> H[Fix, then add a regression eval]\n  E --> H\n  F --> H\n  G --> H",
+   "summary": {
+    "tests": "Whether you can find the true origin of a failure in a multi-turn, multi-agent, non-deterministic system, run the incident calmly, and leave behind evals and monitors that stop it coming back.",
+    "must_know": [
+     "Find the first wrong step in the transcript and name its layer: model output, harness, tool or data. Fix that layer, not the symptom.",
+     "Refusals and retrieval misses are failure classes of their own. A refusal is a `stop_reason`, and a retrieval miss means the model never saw the fact.",
+     "Agents are non-deterministic. Reproduce with several trials and compare failure rates, not with one rerun.",
+     "During an incident mitigate first: roll back the most recent change to model ID, prompt, tool or config. Find the root cause after users are safe.",
+     "Overlapping causes give mixed symptoms. Scope each by cohort: model, platform, region, tenant, time.",
+     "Every incident should end with regression eval tasks, a monitor for the missed signal and a blameless postmortem."
+    ],
+    "traps": [
+     "Editing the prompt when the transcript shows the tool returned wrong or truncated data.",
+     "Declaring a fix after one good rerun of a non-deterministic failure.",
+     "Hunting the root cause for hours while users are still affected and a rollback is available.",
+     "Closing the incident with no new eval and no new alert."
+    ]
+   },
+   "notes": [
+    {
+     "objective": "Complex Failure Diagnosis: find whether a failure starts in the model output, the agent harness, a tool or the data.",
+     "title": "Isolate the layer: model, harness, tool or data",
+     "gist": "Walk the transcript to the first step that is wrong, then ask what that step was given. Most model failures turn out to be input failures.",
+     "points": [
+      "Data: the needed fact was never retrieved, was stale, or was cut by chunking. The model answered from what it had.",
+      "Tool: the call failed, timed out or returned an error the agent could not read. Check the tool result block, not the agent's summary of it.",
+      "Harness: history was dropped, a tool result was truncated, compaction lost a constraint, or a subagent brief omitted a fact. The model saw a different conversation from the one you assume.",
+      "Model output: inputs were correct and complete and the reasoning or format was still wrong. Only now is a prompt, effort or model change the fix.",
+      "Agent errors compound: one failed step sends the run down another path. Full production tracing is what showed Anthropic why agents missed obvious information.",
+      "Non-determinism means one rerun proves little. Replay the same inputs several times and compare rates before and after a change."
+     ],
+     "tip": "Look for the option that inspects the trace at the step where behaviour first diverged. Options that tune the prompt or swap the model before locating the layer are distractors.",
+     "diagram": "flowchart LR\n  A[Failing step] --> B{Inputs to that step correct?}\n  B -->|no, data missing| C[Retrieval or data fix]\n  B -->|no, tool result bad| D[Tool fix]\n  B -->|no, context altered| E[Harness fix]\n  B -->|yes| F[Prompt, effort or model fix]",
+     "video": null,
+     "source": {
+      "title": "How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+     }
+    },
+    {
+     "objective": "Complex Failure Diagnosis: find whether a failure starts in the model output, the agent harness, a tool or the data.",
+     "title": "Refusals and truncation as failure classes",
+     "gist": "Some failures are reported by the API itself in `stop_reason`. Read it before any deeper diagnosis.",
+     "points": [
+      "`refusal` with `stop_details.category` is a classifier decline. Benign work can trigger it. Track refusal rate per prompt version and route refusals to a fallback model.",
+      "`max_tokens` and `model_context_window_exceeded` mean a truncated answer. Downstream JSON parse errors are often this, not a model formatting fault.",
+      "`pause_turn` means a server-tool loop hit its limit of 10 iterations. Resend the assistant content to continue. Treating it as the final answer cuts the turn short.",
+      "In a stream, `stop_reason` arrives in the `message_delta` event. A harness that reads only the first event never sees it.",
+      "A refusal can arrive mid-stream after partial output. Discard the partial text."
+     ],
+     "tip": "When a stem shows parse failures or half answers after a model or prompt change, check `stop_reason` and token limits first. Stricter format instructions are the distractor.",
+     "diagram": "flowchart TD\n  A[Odd or partial output] --> B[Read stop_reason]\n  B -->|max_tokens| C[Truncated: raise limit or continue]\n  B -->|refusal| D[Classifier decline: fallback model]\n  B -->|pause_turn| E[Resend to continue]\n  B -->|end_turn| F[Real content problem: go to layer analysis]",
+     "video": null,
+     "source": {
+      "title": "Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+     }
+    },
+    {
+     "objective": "Incident Response and Learning Loops: triage, mitigation, rollback, communication, then regression evals and postmortems.",
+     "title": "Run the incident: triage, mitigate, roll back, communicate",
+     "gist": "Stop the harm first and explain later. A quality regression is an incident even when every request returns 200.",
+     "points": [
+      "Triage: who is affected, how badly, and since when. Scope by model, platform, region and tenant using trace metadata.",
+      "Mitigate with the fastest safe action: roll back the latest prompt, model ID, tool or config change, or fail over, before the root cause is known.",
+      "Anthropic's 2025 quality incident had three overlapping bugs with different symptoms on different platforms, which made reports look random and contradictory.",
+      "Sticky routing meant some users were hit again and again while most saw nothing, so averages understated the pain.",
+      "Their evals were too noisy to connect a spike in reports to a routine load-balancing change. Keep a change log aligned to your metrics timeline.",
+      "Communicate during the incident: status, scope, workaround, next update time. Afterwards publish the timeline, cause and changes."
+     ],
+     "tip": "If an option rolls back the suspect change now and investigates after, and another keeps investigating in production, pick the rollback. Mitigation comes before root cause.",
+     "diagram": "flowchart LR\n  A[Alert or user reports] --> B[Triage scope and severity]\n  B --> C[Mitigate: roll back or fail over]\n  C --> D[Communicate status]\n  D --> E[Find root cause]\n  E --> F[Fix forward behind eval gate]\n  F --> G[Postmortem]",
+     "video": {
+      "id": "NYxAl99LdZ0",
+      "title": "Why Claude & GPT Get \"Dumber\" After Launch (Anthropic & OpenAI Post-Mortems)",
+      "channel": "Digital AI Creator Studio",
+      "min": 10
+     },
+     "source": {
+      "title": "A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+     }
+    },
+    {
+     "objective": "Incident Response and Learning Loops: triage, mitigation, rollback, communication, then regression evals and postmortems.",
+     "title": "Learning loop: from incident to regression eval",
+     "gist": "An incident is finished when a test would catch it next time and a monitor would see it sooner.",
+     "points": [
+      "Turn the failing cases into eval tasks. A set of 20 to 50 tasks drawn from real failures is a good start.",
+      "Regression evals should sit near a 100 percent pass rate and run on every prompt, model and agent change.",
+      "Include the opposite case too. If the bug was a missed search, also test that the agent does not search when it should not.",
+      "Grade the outcome, such as the record in the database, rather than the exact sequence of tool calls.",
+      "Add the monitor that was missing: the SLI, the cohort split or the user-feedback channel that would have shown the problem earlier.",
+      "Write a blameless postmortem: timeline, impact, root cause, why detection was slow, and owned actions with dates."
+     ],
+     "tip": "The complete answer to an after-incident question has three parts: a regression eval, new monitoring and postmortem actions. An option with only a prompt fix is incomplete.",
+     "diagram": "flowchart LR\n  A[Incident closed] --> B[Extract failing cases]\n  B --> C[Add to regression suite]\n  A --> D[Add missing monitor or alert]\n  A --> E[Postmortem with owned actions]\n  C --> F[CI gate blocks a repeat]",
+     "video": null,
+     "source": {
+      "title": "Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+     }
+    }
+   ],
+   "cards": [
+    {
+     "q": "What is the first step in diagnosing a bad agent outcome?",
+     "a": "Read the full transcript and find the first step where it went wrong, then name the layer."
+    },
+    {
+     "q": "Name the four layers a failure can start in.",
+     "a": "Model output, agent harness, tool, and data or retrieval."
+    },
+    {
+     "q": "The model gave a wrong answer but the needed fact was never in its context. Which layer failed?",
+     "a": "Data or retrieval. Changing the generation prompt will not fix it."
+    },
+    {
+     "q": "Why is one successful rerun not proof of a fix?",
+     "a": "Agents are non-deterministic. Run several trials and compare failure rates before and after."
+    },
+    {
+     "q": "JSON parse errors appear after a prompt got longer. What do you check first?",
+     "a": "stop_reason. A max_tokens stop means the output was truncated, not badly formatted."
+    },
+    {
+     "q": "During a quality incident, what comes before root-cause analysis?",
+     "a": "Mitigation: roll back the latest change or fail over so users stop being affected."
+    },
+    {
+     "q": "Why did Anthropic's 2025 quality incident look random to users?",
+     "a": "Three overlapping bugs gave different symptoms on different platforms at different rates, and sticky routing hit some users repeatedly."
+    },
+    {
+     "q": "What three things should every incident leave behind?",
+     "a": "Regression eval tasks, a monitor or alert for the missed signal, and a postmortem with owned actions."
+    },
+    {
+     "q": "What pass rate should a regression eval suite have?",
+     "a": "Nearly 100 percent. A drop signals that something broke."
+    },
+    {
+     "q": "What does pause_turn mean and how do you handle it?",
+     "a": "A server-tool loop reached its iteration limit. Send the assistant content back unchanged to continue."
+    }
+   ]
+  },
+  {
+   "domain": "Evaluation Engineering and Quality Assurance",
+   "weight": 12,
+   "links": [
+    {
+     "title": "Demystifying evals for AI agents",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "note": "Tasks, trials, graders, capability versus regression evals, pass@k and pass^k, saturation.",
+     "kind": "official"
+    },
+    {
+     "title": "Define success criteria and build evaluations",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+     "note": "Success criteria and grading methods from exact match to LLM rubric.",
+     "kind": "official"
+    },
+    {
+     "title": "A statistical approach to model evaluations",
+     "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals",
+     "note": "Standard errors, clustered questions, paired differences and power.",
+     "kind": "official"
+    },
+    {
+     "title": "Quantifying infrastructure noise in agentic coding evals",
+     "url": "https://www.anthropic.com/research/infrastructure-noise",
+     "note": "How the eval environment itself moves scores by several points.",
+     "kind": "official"
+    }
+   ],
+   "video": {
+    "id": "X4dEHRzBLmc",
+    "title": "Judge the Judge: Building LLM Evaluators That Actually Work with GEPA (Mahmoud Mabrouk, Agenta AI)",
+    "channel": "AI Engineer",
+    "min": 41
+   },
+   "diagram": "flowchart LR\n  A[Change to prompt, model or agent] --> B[Run regression and capability suites]\n  B --> C[Code graders]\n  B --> D[Calibrated LLM judge]\n  C --> E{Gate: no regression beyond noise?}\n  D --> E\n  E -->|pass| F[Canary or A/B on live traffic]\n  E -->|fail| G[Block the release]\n  F --> H[Sampled online scoring and feedback]\n  H --> I[New failures become eval tasks]\n  I --> B",
+   "summary": {
+    "tests": "Whether you can build an evaluation system that decides releases: a trustworthy offline suite and CI gate, an LLM judge you have checked against people, and live measurement that keeps the suite honest.",
+    "must_know": [
+     "Capability evals start with a low pass rate and give a hill to climb. Regression evals should pass near 100 percent and guard against backsliding.",
+     "pass@k is at least one success in k tries. pass^k is all k succeed: a 75 percent agent passes three in a row only about 42 percent of the time.",
+     "Prefer deterministic graders where possible, LLM judges where needed, and human review to calibrate the judge.",
+     "A judge is trusted only after its verdicts agree with human labels on a held-out set. Re-check when the judge model or rubric changes.",
+     "Reduce judge bias: clear rubric, one dimension per judge call, an Unknown option, and swap answer order to cancel position bias.",
+     "A gate needs statistics: confidence intervals, paired comparison on the same tasks and enough samples. Small score gaps can be noise.",
+     "Suites decay through saturation, contamination and coverage gaps. Refresh them from production failures.",
+     "Offline evals gate the release; sampling, A/B tests and user feedback measure quality on live traffic."
+    ],
+    "traps": [
+     "Shipping on a one-run score difference that sits inside the noise.",
+     "Trusting an LLM judge that was never compared with human labels, or changing the judge model without re-calibrating.",
+     "Grading the exact tool-call path so valid alternative solutions fail.",
+     "Keeping a saturated suite at 100 percent as proof of quality."
+    ]
+   },
+   "notes": [
+    {
+     "objective": "Evaluation System Design: golden sets, regression suites and CI/CD evaluation gates for prompt, model and agent changes.",
+     "title": "Golden sets, regression suites and the CI gate",
+     "gist": "An eval suite is a set of tasks with graders, run for several trials. In CI it decides whether a prompt, model or agent change may ship.",
+     "points": [
+      "Terms: a task has inputs and success criteria, a trial is one attempt, a grader scores it, the transcript is the full record, and the outcome is the final state of the environment.",
+      "Capability evals ask what the agent can do and start low. Regression evals ask whether it still does what it did and should sit near 100 percent. Passing capability tasks graduate into the regression suite.",
+      "Start with 20 to 50 tasks taken from real failures. Add both sides of each behaviour so the agent is not pushed one way.",
+      "Run each trial in a clean, isolated environment. Shared state between runs causes correlated failures that are not the agent's fault.",
+      "Use pass@k when one success is enough and pass^k when users need it right every time.",
+      "Run the suite on every agent change and every model upgrade, and block the merge on a regression."
+     ],
+     "tip": "For a customer-facing agent that must be reliable on every attempt, the metric is pass^k. pass@k flatters an agent that only sometimes succeeds.",
+     "diagram": "flowchart LR\n  A[Pull request] --> B[Eval job in CI]\n  B --> C[Regression suite near 100 percent]\n  B --> D[Capability suite tracked over time]\n  C --> E{Regression?}\n  E -->|yes| F[Fail the gate]\n  E -->|no| G[Allow merge]",
+     "video": {
+      "id": "pDp8Gm64EmY",
+      "title": "How Anthropic Actually Writes AI Evals for Agents",
+      "channel": "LiftoffPM",
+      "min": 7
+     },
+     "source": {
+      "title": "Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+     }
+    },
+    {
+     "objective": "Evaluation System Design: golden sets, regression suites and CI/CD evaluation gates for prompt, model and agent changes.",
+     "title": "Gate on statistics, not on one number",
+     "gist": "Eval scores are samples. A gate that ignores variance will block good changes and pass bad ones.",
+     "points": [
+      "Report a standard error or confidence interval with every score. Decide on the interval, not the point value.",
+      "Compare two versions on the same tasks and analyse the paired differences. This removes question difficulty from the noise.",
+      "When tasks come in related groups, such as several questions on one document, cluster the standard errors. Naive errors can be over three times too small.",
+      "For non-deterministic outputs, run each task several times and use the per-task average.",
+      "Use a power calculation to choose the sample size that can detect the effect you care about.",
+      "The environment adds noise too: in one agentic coding benchmark, resource settings alone moved scores by several points, so gaps under about 3 points deserve doubt."
+     ],
+     "tip": "If version B beats A by 1 or 2 points on a small suite, the right answer mentions more trials, paired comparison or confidence intervals. Shipping B on that number is the trap.",
+     "diagram": "flowchart TD\n  A[Scores for old and new] --> B[Pair by task]\n  B --> C[Mean difference and standard error]\n  C --> D{Interval excludes zero?}\n  D -->|yes| E[Real change: act on it]\n  D -->|no| F[Inside noise: add tasks or trials]",
+     "video": null,
+     "source": {
+      "title": "A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+     }
+    },
+    {
+     "objective": "LLM-as-Judge Engineering: rubric design and calibration against human labels, with bias, position effects and inter-rater reliability.",
+     "title": "Calibrate the judge before you trust it",
+     "gist": "An LLM judge is a model with its own errors. Measure it against human labels, design out known biases, and watch it for drift.",
+     "points": [
+      "Write a clear, structured rubric. Grade each dimension with its own isolated judge call instead of one call for everything.",
+      "Give the judge a way out: let it return Unknown when it lacks the information, which reduces invented verdicts.",
+      "Calibrate: have experts label a sample, run the judge on it, and measure agreement. Use a chance-corrected statistic such as Cohen's kappa when classes are unbalanced.",
+      "Check the human labels too. If two experts disagree on a task, the rubric or task is ambiguous and the judge cannot do better.",
+      "Position bias: a judge comparing two answers can favour a slot. Run both orders and count a win only when the verdict holds.",
+      "Judge drift: pin the judge model ID and rubric version. Re-run calibration whenever either changes, or historical scores are not comparable."
+     ],
+     "tip": "When a judge's scores jump after the judge model was upgraded, suspect the judge, not the product. Re-calibrate against the human-labelled set before reading the trend.",
+     "diagram": "flowchart LR\n  A[Human-labelled sample] --> B[Run judge on same items]\n  B --> C[Agreement and kappa]\n  C --> D{Good enough?}\n  D -->|no| E[Fix rubric, add Unknown, split dimensions]\n  E --> B\n  D -->|yes| F[Use in CI with pinned judge version]\n  F --> G[Re-calibrate on any judge change]",
+     "video": {
+      "id": "OTu6xZUKK2U",
+      "title": "LLM-as-a-Judge Explained: Golden Datasets, Rubrics, Bias & Cohen's Kappa",
+      "channel": "Slav Kurochkin",
+      "min": 10
+     },
+     "source": {
+      "title": "Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+     }
+    },
+    {
+     "objective": "Online Quality Measurement: sampling, A/B tests and feedback loops on live traffic, with a metric that fits the task.",
+     "title": "Live traffic: sampling, A/B tests and suite decay",
+     "gist": "Offline evals cannot see everything real users do. Measure quality in production and feed what you learn back into the suite.",
+     "points": [
+      "Production monitoring starts after launch and detects distribution drift and failures no one anticipated.",
+      "A/B tests validate a significant change once there is enough traffic. Fix the metric and sample size before the test.",
+      "Sample live traces for judge scoring and for periodic human review. Explicit and implicit user feedback adds signal the judge lacks.",
+      "Saturation: a suite at 100 percent tracks regressions but can no longer show improvement. Add harder tasks.",
+      "Contamination and coverage gaps: tasks leak into prompts or tuning, and new use cases are missing. Refresh tasks from recent production failures.",
+      "Match metric to task: exact match or field accuracy for extraction, a rubric judge for generation, final-state checks for agents, recall at k for retrieval."
+     ],
+     "tip": "A stem with perfect offline scores and falling user satisfaction points to a stale or saturated suite. The fix is sampling live traffic and adding new tasks, not more runs of the old suite.",
+     "diagram": "flowchart LR\n  A[Live traffic] --> B[Sample traces]\n  B --> C[Judge score and human spot check]\n  A --> D[A/B split: control and candidate]\n  D --> E[Compare task metric]\n  C --> F[Failures become new eval tasks]\n  E --> G[Ship or roll back]",
+     "video": null,
+     "source": {
+      "title": "Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+     }
+    }
+   ],
+   "cards": [
+    {
+     "q": "What is the difference between a capability eval and a regression eval?",
+     "a": "Capability evals start with low pass rates and show what to improve. Regression evals should pass near 100 percent and catch backsliding."
+    },
+    {
+     "q": "An agent succeeds 75 percent per trial. What is pass^3?",
+     "a": "About 42 percent, since all three trials must succeed (0.75 cubed)."
+    },
+    {
+     "q": "When do you use pass@k rather than pass^k?",
+     "a": "When one success among k attempts is enough. Use pass^k when every attempt must work."
+    },
+    {
+     "q": "In which order should you prefer grader types?",
+     "a": "Deterministic code graders where possible, LLM judges where needed, human graders to validate and calibrate."
+    },
+    {
+     "q": "How do you calibrate an LLM judge?",
+     "a": "Compare its verdicts with expert human labels on a sample and measure agreement, then fix the rubric until divergence is small."
+    },
+    {
+     "q": "How do you control position bias in a pairwise judge?",
+     "a": "Run both answer orders and accept a win only if the verdict is the same in each."
+    },
+    {
+     "q": "Why give a judge an Unknown option?",
+     "a": "So it can decline when it lacks information instead of inventing a verdict."
+    },
+    {
+     "q": "What is judge drift and how do you guard against it?",
+     "a": "Scores shift because the judge model or rubric changed. Pin both and re-calibrate on every change."
+    },
+    {
+     "q": "Version B scores 2 points above A on one run. What should the gate do?",
+     "a": "Check the confidence interval with a paired comparison and more trials. The gap may be noise."
+    },
+    {
+     "q": "What is eval saturation?",
+     "a": "The agent passes all solvable tasks, so the suite can show regressions but not improvement. Add harder tasks."
+    },
+    {
+     "q": "Why should eval graders check the outcome and not the tool-call sequence?",
+     "a": "Agents find valid paths the designer did not expect. Path checks are brittle and punish correct solutions."
+    },
+    {
+     "q": "Which metric fits an extraction task, and which a retrieval task?",
+     "a": "Exact match or field-level accuracy for extraction. Recall at k for retrieval."
+    }
+   ]
+  },
+  {
+   "domain": "Cost and Latency Optimization at Scale",
+   "weight": 8,
+   "links": [
+    {
+     "title": "Prompt caching",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+     "note": "Breakpoints, TTLs, the 20-block lookback, invalidation and pre-warming.",
+     "kind": "official"
+    },
+    {
+     "title": "Batch processing",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+     "note": "Half-price asynchronous processing and its limits.",
+     "kind": "official"
+    },
+    {
+     "title": "Pricing",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "note": "Cache multipliers, batch discount, data residency and fast mode pricing.",
+     "kind": "official"
+    },
+    {
+     "title": "Effort",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "note": "The effort levels and how they trade quality for tokens and time.",
+     "kind": "official"
+    }
+   ],
+   "video": {
+    "id": "y5TmF_6o6xk",
+    "title": "Caching, harnesses, and advisors: Building on Claude at GitHub scale",
+    "channel": "Claude",
+    "min": 26
+   },
+   "diagram": "flowchart TD\n  A[Workload] --> B{Needs an answer now?}\n  B -->|no| C[Batch at half price]\n  B -->|yes| D{Easy or hard request?}\n  D -->|easy| E[Small model or low effort]\n  D -->|hard| F[Larger model or higher effort]\n  E --> G[Cached stable prefix]\n  F --> G\n  C --> G\n  G --> H[Per-tenant budget and rate limit]",
+   "summary": {
+    "tests": "Whether you can read usage and cost data, find the dominant driver, and choose the change that meets a cost or latency target without breaking quality.",
+    "must_know": [
+     "Cache order is `tools`, then `system`, then `messages`. A change at one level invalidates that level and everything after it.",
+     "A 5-minute cache write costs 1.25 times base input and a 1-hour write 2 times. Reads cost a tenth of base input or less.",
+     "Writes happen only at breakpoints. Put the breakpoint on the last block that is identical across requests; a timestamp before it means a write every time.",
+     "Up to 4 breakpoints, a 20-block lookback, and a model-specific minimum length. Below the minimum nothing is cached and no error is raised.",
+     "Batch is 50 percent off and stacks with caching, but results can take up to 24 hours. Never use it for a user-facing step.",
+     "Route easy requests to a small model and hard ones to a larger model. Try lowering `output_config.effort` before switching models.",
+     "Streaming improves time to first token, not total time. Total time follows output length, model and effort.",
+     "Multi-tenant cost control uses workspaces: separate keys, rate limits and spend limits per tenant or team."
+    ],
+    "traps": [
+     "Caching a prefix that changes each request, paying the write premium with no reads.",
+     "Offering streaming as the fix for slow total completion time.",
+     "Moving everything to the biggest model, or everything to the smallest, instead of routing.",
+     "Sending parallel requests before the first has started responding, so none of them hits the cache."
+    ]
+   },
+   "notes": [
+    {
+     "objective": "Cost Architecture at Scale: cost modeling and forecasting, model routing and cascades, caching strategy, batch economics and per-tenant budgets.",
+     "title": "Caching economics and breakpoint placement",
+     "gist": "Caching pays when a long, stable prefix is read many times within its lifetime. Placement decides whether you get reads or only pay for writes.",
+     "points": [
+      "The cached prefix runs through `tools`, `system` and `messages` in that order, up to the `cache_control` block. Changing a tool definition invalidates everything.",
+      "Writes cost 1.25 times base input for the 5-minute TTL and 2 times for 1 hour. Reads cost 0.1 times base or less, and each read refreshes the TTL for free.",
+      "A write stores one entry, at the breakpoint. The 20-block lookback only finds earlier writes; it does not find stable content behind a changing block.",
+      "Place the breakpoint on the last block that is the same across requests. Put timestamps and per-request context after it.",
+      "Automatic caching is one top-level `cache_control` field. It moves the breakpoint forward as a conversation grows and uses one of the 4 slots.",
+      "An entry is usable only after the first response starts. For a fan-out, send one request first or pre-warm with `max_tokens: 0`. Longer TTL entries must come before shorter ones."
+     ],
+     "tip": "Do the break-even in your head: a 5-minute write costs 0.25 extra and each read saves about 0.9, so two requests inside the TTL already win. No reads means caching only adds cost.",
+     "diagram": "flowchart LR\n  A[Tools] --> B[System prompt]\n  B --> C[Stable documents]\n  C --> D[Breakpoint here]\n  D --> E[Per-request text and timestamp]\n  D --> F{Same prefix seen within TTL?}\n  F -->|yes| G[Cache read at a fraction of the price]\n  F -->|no| H[Cache write at a premium]",
+     "video": {
+      "id": "SkM4k4SKvCM",
+      "title": "Prompt Caching Explained: Stop Overpaying for AI Agents",
+      "channel": "Hugging Face",
+      "min": 17
+     },
+     "source": {
+      "title": "Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+     }
+    },
+    {
+     "objective": "Cost Architecture at Scale: cost modeling and forecasting, model routing and cascades, caching strategy, batch economics and per-tenant budgets.",
+     "title": "Cost model: routing, batch and tenant budgets",
+     "gist": "Model the bill per task, find the largest term, and attack that one. Then enforce budgets per tenant so one customer cannot spend for all.",
+     "points": [
+      "Cost per task is requests times uncached input, cache writes, cache reads and output, each at its own rate. Output tokens cost several times more than input.",
+      "Agent loops resend the growing history each turn, so input usually dominates. Multi-agent runs use about 15 times the tokens of a chat.",
+      "Routing: classify the request and send easy, common ones to a small model and hard ones to a capable model. A cascade tries the small model first and escalates when a check fails.",
+      "Effort is a lever inside one model. Lower effort means fewer tokens and fewer, terser tool calls. Tuning it is often better than switching models.",
+      "Batch is 50 percent off everything and stacks with cache multipliers. US-only inference (`inference_geo: \"us\"`) adds a 1.1 times multiplier.",
+      "Give each tenant a workspace with its own rate and spend limits. In the Agent SDK, cap a run with a budget so it ends with `error_max_budget_usd` instead of running on."
+     ],
+     "tip": "Read the usage data in the stem before choosing. If input tokens dominate, pick caching or context trimming. If output dominates, pick shorter outputs, lower effort or a smaller model.",
+     "diagram": "flowchart TD\n  A[Usage and cost data] --> B{Largest term?}\n  B -->|repeated input| C[Prompt caching]\n  B -->|growing history| D[Context editing or compaction]\n  B -->|output| E[Shorter output or lower effort]\n  B -->|model price| F[Route easy traffic to a small model]\n  B -->|not time critical| G[Batch]",
+     "video": null,
+     "source": {
+      "title": "Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+     }
+    },
+    {
+     "objective": "Latency Engineering: time to first token against total latency, streaming, parallel tool calls, cache checkpoints and effort.",
+     "title": "Latency: first token versus total time",
+     "gist": "Decide which latency the user feels. Time to first token and total completion time have different fixes.",
+     "points": [
+      "Time to first token (TTFT) is the wait before the first output token. Streaming shows text as it is generated, so the user sees progress, but total time is unchanged.",
+      "Total time grows with output length. Ask for shorter answers, cap `max_tokens`, pick a faster model or lower the effort level.",
+      "Effort levels are `low`, `medium`, `high`, `xhigh` and `max`. Lower effort also reduces thinking and the number of tool calls.",
+      "A cached prefix is processed faster, which cuts TTFT on long prompts. Pre-warm with a `max_tokens: 0` request before the first user arrives.",
+      "Parallel tool calls and parallel subagents cut wall-clock time; Anthropic reports up to 90 percent on complex research. They do not cut tokens.",
+      "Fast mode gives up to 2.5 times the output speed on some models at premium pricing. Switching speed or effort can invalidate cached prefixes."
+     ],
+     "tip": "If the target is p95 time to first token, think streaming, caching and pre-warming. If the target is total task time, think output length, effort, model and parallel tool calls.",
+     "diagram": "flowchart TD\n  A[Latency target missed] --> B{Which metric?}\n  B -->|time to first token| C[Stream, cache the prefix, pre-warm]\n  B -->|total time| D{Where is the time?}\n  D -->|long output| E[Shorter output, lower effort, faster model]\n  D -->|sequential tool calls| F[Parallel tool calls]\n  D -->|many turns| G[Fewer steps or a workflow]",
+     "video": null,
+     "source": {
+      "title": "Reducing latency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+     }
+    }
+   ],
+   "cards": [
+    {
+     "q": "In what order is the prompt cache prefix built?",
+     "a": "tools, then system, then messages. A change at one level invalidates that level and all later ones."
+    },
+    {
+     "q": "What do cache writes and reads cost relative to base input?",
+     "a": "5-minute writes 1.25 times, 1-hour writes 2 times. Reads 0.1 times or less, depending on the model."
+    },
+    {
+     "q": "Why does a timestamp at the top of the system prompt ruin caching?",
+     "a": "The prefix hash changes every request, so each call pays a cache write and never gets a read."
+    },
+    {
+     "q": "How many cache breakpoints can a request have, and how far back does lookup go?",
+     "a": "Up to 4 breakpoints. Each checks at most 20 block positions for an earlier write."
+    },
+    {
+     "q": "Ten parallel requests share a prefix but none hits the cache. Why?",
+     "a": "A cache entry exists only after the first response starts. Send one first, or pre-warm, then fan out."
+    },
+    {
+     "q": "Does streaming reduce total response time?",
+     "a": "No. It reduces time to first token and perceived wait. Total time depends on output length, model and effort."
+    },
+    {
+     "q": "What does pre-warming the cache look like?",
+     "a": "A request with max_tokens: 0. It writes the cache at the breakpoint and returns with no output."
+    },
+    {
+     "q": "When is the Batch API the wrong cost lever?",
+     "a": "When a user or downstream step is waiting. Batches may take up to 24 hours."
+    },
+    {
+     "q": "What is a model cascade?",
+     "a": "Try a small, cheap model first and escalate to a larger one only when a confidence or validation check fails."
+    },
+    {
+     "q": "Which parameter trades quality for speed and cost inside one model?",
+     "a": "output_config.effort, from low to max. Lower effort uses fewer tokens and fewer tool calls."
+    },
+    {
+     "q": "How do you stop one tenant from using the whole organization's quota?",
+     "a": "Give each tenant a workspace with its own rate limits and spend limit. Organization limits still apply on top."
+    }
+   ]
+  },
+  {
+   "domain": "Runtime Guardrails and Production Security",
+   "weight": 11,
+   "links": [
+    {
+     "title": "Mitigate jailbreaks and prompt injections",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+     "note": "Direct versus indirect injection and the mitigations for each.",
+     "kind": "official"
+    },
+    {
+     "title": "Securely deploying AI agents",
+     "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+     "note": "Threat model, isolation options, the credential proxy pattern and least privilege.",
+     "kind": "official"
+    },
+    {
+     "title": "Configure permissions (Agent SDK)",
+     "url": "https://code.claude.com/docs/en/agent-sdk/permissions",
+     "note": "The evaluation order of hooks, deny rules, ask rules, modes and canUseTool.",
+     "kind": "official"
+    },
+    {
+     "title": "Workload Identity Federation",
+     "url": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation",
+     "note": "Short-lived OIDC tokens in place of static API keys.",
+     "kind": "official"
+    }
+   ],
+   "video": {
+    "id": "cNE7P5FkqR8",
+    "title": "Andrew Bullen - Breaking the Lethal Trifecta (Without Ruining Your Agents)",
+    "channel": "unprompted",
+    "min": 19
+   },
+   "diagram": "flowchart LR\n  A[User input] --> B[Input screen]\n  C[Untrusted content] --> D[Delivered as tool results]\n  B --> E[Agent]\n  D --> E\n  E --> F[Hooks and deny rules]\n  F --> G{Irreversible or sensitive?}\n  G -->|yes| H[Human approval]\n  G -->|no| I[Sandboxed tool run]\n  H --> I\n  I --> J[Output filter and PII redaction]\n  J --> K[Audit log]",
+   "summary": {
+    "tests": "Whether you can protect a tool-using agent at run time with layers that do not depend on the model behaving: filters, deterministic hooks, permissions, sandboxes, approvals, short-lived identity and audit.",
+    "must_know": [
+     "Prompts ask; hooks and permission rules enforce. Anything that must never happen needs a deterministic block, not an instruction.",
+     "Permission order in the Agent SDK: hooks, then deny rules, then ask rules, then the permission mode, then `canUseTool`. Deny rules win even in `bypassPermissions`.",
+     "Direct injection comes from the user. Indirect injection hides in content the agent reads. Put untrusted content only in tool results and label its source.",
+     "The dangerous mix is private data plus untrusted content plus a way to send data out. Remove one of the three.",
+     "A sandbox needs both filesystem and network isolation. Send egress through an allowlist proxy.",
+     "Keep credentials outside the agent's boundary and inject them at a proxy, so a hijacked agent cannot read them.",
+     "Workload Identity Federation swaps static `sk-ant` keys for short-lived tokens tied to a service account.",
+     "Tune guardrails on labelled data: false positives block real users, false negatives let attacks through."
+    ],
+    "traps": [
+     "Relying on a system prompt line such as never delete data as the only control on a destructive tool.",
+     "Sandboxing the filesystem but leaving the network open, or the reverse.",
+     "Giving one agent private data, web browsing and outbound email together with no approval step.",
+     "A long-lived API key in a CI secret when the platform can issue OIDC tokens."
+    ]
+   },
+   "notes": [
+    {
+     "objective": "Runtime Guardrail Systems: input and output filters, PII redaction, hook-based policy, approval gates and blocks on irreversible actions.",
+     "title": "Layered guardrails: filter, hook, permission, approval",
+     "gist": "No single guardrail is enough. Stack cheap probabilistic screens with deterministic blocks, and send the riskiest actions to a person.",
+     "points": [
+      "Input layer: screen user input with a small model and structured output, and validate known injection patterns. Throttle or ban repeat offenders.",
+      "Hooks give deterministic control: a `PreToolUse` hook that exits with code 2 blocks the call every time, whatever the model decided.",
+      "The SDK checks hooks, then deny rules, then ask rules, then the permission mode, then your `canUseTool` callback. A hook that allows does not skip deny or ask rules.",
+      "A matching deny rule blocks the call even in `bypassPermissions` mode. Use deny rules and hooks for irreversible actions such as deletes, payments and pushes to main.",
+      "Approval gates: route sensitive calls to a human through an ask rule or `canUseTool`, and show the exact arguments.",
+      "Output layer: check responses for PII and policy before they reach users or logs. Measure each layer's false positive and false negative rates and tune thresholds."
+     ],
+     "tip": "When the stem says an action must never happen, choose the hook or deny rule. A stronger system prompt, or a second model asked to check, is advisory and is the distractor.",
+     "diagram": "flowchart TD\n  A[Tool call requested] --> B[Hooks]\n  B -->|deny| X[Blocked]\n  B --> C[Deny rules]\n  C -->|match| X\n  C --> D[Ask rules]\n  D -->|match| E[canUseTool or human approval]\n  D --> F[Permission mode]\n  F --> E\n  E --> G[Run in sandbox]",
+     "video": {
+      "id": "IkaPHiMDazM",
+      "title": "Hooks in Claude Code",
+      "channel": "Claude",
+      "min": 3
+     },
+     "source": {
+      "title": "Configure permissions (Agent SDK)",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+     }
+    },
+    {
+     "objective": "Threat Defense and Adversarial Testing for Agentic Systems: prompt injection, tool and memory poisoning, exfiltration paths and red-team design.",
+     "title": "Prompt injection, poisoning and exfiltration paths",
+     "gist": "Assume any content the agent reads may carry instructions. Structure the system so those instructions have little power and no exit.",
+     "points": [
+      "Two threat models: jailbreaks and direct injection, where the user is the adversary, and indirect injection, where third-party content attacks a trusted user.",
+      "Deliver third-party content only inside `tool_result` blocks, never in the system prompt. Say what it is and where it came from, and JSON-encode it.",
+      "State in the system prompt that tool, document and search content is untrusted data and cannot override the system prompt or the user's request.",
+      "Exfiltration needs three things together: access to private data, exposure to untrusted content, and a channel out. Break the chain by removing one for that task.",
+      "Tool poisoning hides instructions in an MCP server's tool descriptions or results. Allowlist servers and tools, and pin or review tool lists when they change.",
+      "Memory poisoning stores injected text that later sessions trust. Validate what is written to memory and treat memory content as data."
+     ],
+     "tip": "For an agent that reads inbound email and can also send email, the strongest answer removes or gates the outbound channel. Asking the model to ignore instructions in emails is the weak option.",
+     "diagram": "flowchart TD\n  A[Private data access] --> D{All three present?}\n  B[Untrusted content] --> D\n  C[Outbound channel] --> D\n  D -->|yes| E[Exfiltration is possible]\n  E --> F[Remove one leg or add approval]\n  D -->|no| G[Lower risk]",
+     "video": null,
+     "source": {
+      "title": "Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+     }
+    },
+    {
+     "objective": "Threat Defense and Adversarial Testing for Agentic Systems: prompt injection, tool and memory poisoning, exfiltration paths and red-team design.",
+     "title": "Sandboxing, egress control and red teaming",
+     "gist": "Contain what a hijacked agent could do. Then test the containment with attacks that adapt.",
+     "points": [
+      "Effective sandboxing needs filesystem and network isolation together. Without network limits an agent can send out SSH keys; without filesystem limits it can escape and reach the network.",
+      "Route all egress through a proxy with a domain allowlist that starts empty. Mount only needed directories, read-only where possible.",
+      "Keep credentials outside the boundary. A proxy adds them to outgoing requests, so the agent never holds the secret.",
+      "Isolation strength rises from OS sandbox to containers to gVisor to VMs. An OS sandbox shares the host kernel, and an allowlist proxy that does not inspect TLS can be bypassed by domain fronting.",
+      "Sandboxing also cuts friction: Anthropic measured 84 percent fewer permission prompts internally.",
+      "Red-team with adaptive, repeated attacks against the full system, measure attack success rate, and add each successful attack to the regression suite. The exam guide also names the OWASP Top 10 for LLM Applications and the NIST AI RMF."
+     ],
+     "tip": "An option that adds only filesystem isolation, or only a network allowlist, is incomplete. Look for both, plus credentials kept out of the sandbox.",
+     "diagram": "flowchart LR\n  A[Agent in sandbox] --> B[Filesystem: allowed paths only]\n  A --> C[Network: via proxy only]\n  C --> D{Domain on allowlist?}\n  D -->|yes| E[Proxy adds credential and forwards]\n  D -->|no| F[Blocked and logged]",
+     "video": null,
+     "source": {
+      "title": "Securely deploying AI agents",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+     }
+    },
+    {
+     "objective": "Identity, Secrets, and Audit at Scale: agent identity, workload identity federation, least-privilege tools and audit logs.",
+     "title": "Workload identity, least privilege and audit",
+     "gist": "Give every agent workload its own short-lived identity and the smallest tool set that does the job, and log what it did under that identity.",
+     "points": [
+      "Workload Identity Federation: the workload presents an OIDC token from your identity provider, such as AWS IAM, Google Cloud, Kubernetes or GitHub Actions, and gets a short-lived Anthropic access token.",
+      "Three resources set it up: a service account, a federation issuer for the identity provider, and a federation rule that maps matching tokens to the service account.",
+      "Rules match on subject prefix, audience, claim values or a CEL condition. The default scope, `workspace:developer`, equals a workspace API key.",
+      "There is no static secret to store in CI, rotate or leak. The setup is only as strong as the upstream identity provider.",
+      "Each workload acts as a named service account, so audit logs show which workload did what. Add end-user identity as trace attributes for per-user audit.",
+      "Least privilege for tools: give each agent and subagent only the tools and scopes its role needs, read-only by default, with write actions gated."
+     ],
+     "tip": "If a scenario has an API key in CI secrets or baked into an image, the upgrade is workload identity federation. Rotating the static key more often is the weaker answer.",
+     "diagram": "flowchart LR\n  A[Workload in CI or cluster] --> B[OIDC token from identity provider]\n  B --> C[Token exchange with Anthropic]\n  C --> D{Federation rule matches?}\n  D -->|yes| E[Short-lived token for service account]\n  D -->|no| F[Rejected]\n  E --> G[API calls logged under that identity]",
+     "video": null,
+     "source": {
+      "title": "Workload Identity Federation",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation"
+     }
+    }
+   ],
+   "cards": [
+    {
+     "q": "An action must never run. Which control do you choose: system prompt, hook or reviewer model?",
+     "a": "A deterministic hook or deny rule. Prompts and reviewer models are advisory and can be talked around."
+    },
+    {
+     "q": "In what order does the Agent SDK evaluate a tool call?",
+     "a": "Hooks, deny rules, ask rules, permission mode, then the canUseTool callback."
+    },
+    {
+     "q": "Does bypassPermissions mode override a deny rule?",
+     "a": "No. A matching deny rule blocks the call in every mode, even if a hook returned allow."
+    },
+    {
+     "q": "What is the difference between direct and indirect prompt injection?",
+     "a": "Direct: the user is the attacker. Indirect: instructions hide in third-party content the agent reads for a trusted user."
+    },
+    {
+     "q": "Where should untrusted third-party content be placed in a request?",
+     "a": "Only inside tool_result blocks, labelled with its source. Never in the system prompt."
+    },
+    {
+     "q": "Which three capabilities together make data exfiltration possible?",
+     "a": "Access to private data, exposure to untrusted content, and a channel to send data out."
+    },
+    {
+     "q": "Why does a sandbox need both filesystem and network isolation?",
+     "a": "Without network limits data can be sent out. Without filesystem limits the agent can escape and regain network access."
+    },
+    {
+     "q": "What is the credential proxy pattern?",
+     "a": "Secrets stay outside the agent's sandbox. A proxy adds them to allowed outbound requests, so the agent never sees them."
+    },
+    {
+     "q": "What does Workload Identity Federation replace, and with what?",
+     "a": "Long-lived static API keys, with short-lived tokens exchanged from your identity provider's OIDC token."
+    },
+    {
+     "q": "Name the three resources that configure workload identity federation.",
+     "a": "A service account, a federation issuer and a federation rule that binds them."
+    },
+    {
+     "q": "What is tool poisoning?",
+     "a": "Malicious instructions hidden in a tool's description or results, often from an MCP server. Allowlist and review tools."
+    },
+    {
+     "q": "A guardrail blocks many legitimate requests. What do you measure and tune?",
+     "a": "False positive and false negative rates on a labelled set, then adjust thresholds or split the rule."
+    }
+   ]
+  },
+  {
+   "domain": "Agent Fleet Operations for Software Delivery",
+   "weight": 10,
+   "links": [
+    {
+     "title": "Run parallel sessions with worktrees",
+     "url": "https://code.claude.com/docs/en/worktrees",
+     "note": "The --worktree flag, subagent isolation, .worktreeinclude and cleanup.",
+     "kind": "official"
+    },
+    {
+     "title": "Code Review",
+     "url": "https://code.claude.com/docs/en/code-review",
+     "note": "How managed review finds, verifies and ranks findings, and what it can access.",
+     "kind": "official"
+    },
+    {
+     "title": "Run Claude Code programmatically",
+     "url": "https://code.claude.com/docs/en/headless",
+     "note": "claude -p, --bare, allowed tools and JSON output for unattended runs.",
+     "kind": "official"
+    },
+    {
+     "title": "Control MCP server access for your organization",
+     "url": "https://code.claude.com/docs/en/managed-mcp",
+     "note": "managed-mcp.json, allowlists and denylists.",
+     "kind": "official"
+    }
+   ],
+   "video": {
+    "id": "dRsjO-88nBs",
+    "title": "Building headless automation with Claude Code",
+    "channel": "Anthropic",
+    "min": 21
+   },
+   "diagram": "flowchart LR\n  A[Large task] --> B[Split into independent parts]\n  B --> C[Agent in worktree A]\n  B --> D[Agent in worktree B]\n  C --> E[Pull request A]\n  D --> F[Pull request B]\n  E --> G[Tests and AI review]\n  F --> G\n  G --> H[Human approval]\n  H --> I[Merge]",
+   "summary": {
+    "tests": "Whether you can run many coding agents safely: isolate parallel work, verify and review what they produce, operate them unattended within limits, and set organization-wide policy.",
+    "must_know": [
+     "`claude --worktree <name>` gives a session its own checkout and branch under `.claude/worktrees/`. Subagents get one with `isolation: worktree`.",
+     "A worktree is a fresh checkout: install dependencies there and use `.worktreeinclude` to copy gitignored files such as `.env`.",
+     "Split work so agents own different files. Sequential or same-file work is better in one session.",
+     "Introduce AI code review in shadow mode: it comments but does not block, until its findings are measured against human review.",
+     "Managed Code Review reads `REVIEW.md` from the base branch, never from the pull request, and has read-only repository access.",
+     "Unattended runs use `claude -p` with `--bare`, a narrow `--allowedTools` list, JSON output and limits on turns and budget.",
+     "Managed settings sit at the top of precedence. Server-managed settings refresh hourly; MDM files are harder to tamper with.",
+     "MCP control: `managed-mcp.json` for a fixed set, or `allowedMcpServers` with `allowManagedMcpServersOnly` for an approved catalog."
+    ],
+    "traps": [
+     "Running parallel agents in one checkout so their edits collide.",
+     "Letting AI review block merges from day one with no data on its false positives.",
+     "An unattended agent with broad tools, no turn or budget cap and permission to merge its own work.",
+     "Relying on each developer's own settings for a rule that must hold company-wide."
+    ]
+   },
+   "notes": [
+    {
+     "objective": "Parallel Agent Orchestration for Engineering Work: parallel agents on isolated worktrees, splitting a task and merging the results.",
+     "title": "Parallel agents on isolated worktrees",
+     "gist": "Each parallel agent needs its own files. A git worktree gives one checkout and one branch per agent on the same repository.",
+     "points": [
+      "`claude --worktree feature-x` (or `-w`) creates `.claude/worktrees/feature-x/` on a new branch `worktree-feature-x`. Add that folder to `.gitignore`.",
+      "The worktree is a fresh checkout, so set up the environment in it. `.worktreeinclude` copies gitignored files such as `.env` into each new worktree.",
+      "Subagents can run in their own worktrees: add `isolation: worktree` to the subagent's frontmatter or ask Claude to use worktrees for its agents.",
+      "Worktrees branch from the repository's default branch unless `worktree.baseRef` is set to `head`.",
+      "Non-interactive `-p` runs do not clean up their worktrees. Remove them with `git worktree remove`.",
+      "Split by ownership: independent modules or layers per agent, one integrator. Agent teams add coordination cost and many more tokens, and suit independent work only."
+     ],
+     "tip": "When parallel agents overwrite each other, the fix is isolation by worktree plus a split along file ownership. A lock file or running them one after another loses the benefit.",
+     "diagram": "flowchart TD\n  A[Main checkout] --> B[Worktree A on its own branch]\n  A --> C[Worktree B on its own branch]\n  B --> D[Agent A edits and tests]\n  C --> E[Agent B edits and tests]\n  D --> F[Pull requests]\n  E --> F\n  F --> G[Integrate and resolve conflicts once]",
+     "video": {
+      "id": "yv8VZpov8bk",
+      "title": "I'm using claude --worktree for everything now",
+      "channel": "Matt Pocock",
+      "min": 8
+     },
+     "source": {
+      "title": "Run parallel sessions with worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees"
+     }
+    },
+    {
+     "objective": "Verification and AI Code Review Operations: AI review introduced in shadow mode and calibrated against human review.",
+     "title": "AI code review: shadow first, then gate",
+     "gist": "Treat an AI reviewer like any new check: measure it against human review before giving it the power to block.",
+     "points": [
+      "Managed Code Review uses several agents to read the change with surrounding code, then a verification step filters false positives, then findings are ranked by severity.",
+      "Results arrive as inline comments and a check run named Claude Code Review. Anyone with write access can ask for one with `@claude review`.",
+      "The review has read-only access to the repository and does not push commits. It takes instructions from `REVIEW.md` on the base or default branch, never from the pull request's own changes.",
+      "Shadow mode: run the reviewer on real pull requests without blocking. Compare its findings with human review for precision and for missed bugs.",
+      "Promote it to a required check only for finding types that proved reliable. Keep a human approval for merge.",
+      "Review with fresh context: a reviewer that did not write the code is not swayed by the author's reasoning. Tests and CI remain the evidence that the change works."
+     ],
+     "tip": "The exam's preferred rollout is shadow, calibrate, then enforce narrowly. Enforcing immediately, or never measuring agreement with humans, are the distractors.",
+     "diagram": "flowchart LR\n  A[Pull request] --> B[AI review in shadow mode]\n  A --> C[Human review]\n  B --> D[Compare findings]\n  C --> D\n  D --> E{Precise enough?}\n  E -->|no| F[Tune REVIEW.md and scope]\n  F --> B\n  E -->|yes| G[Make it a required check]",
+     "video": null,
+     "source": {
+      "title": "Code Review",
+      "url": "https://code.claude.com/docs/en/code-review"
+     }
+    },
+    {
+     "objective": "Unattended and Event-Driven Agent Operations: agents that run toward goals, on schedules or on CI events.",
+     "title": "Unattended runs: headless, scheduled, event-driven",
+     "gist": "An agent with no one watching needs a narrow job, narrow tools, hard limits and machine-readable output.",
+     "points": [
+      "`claude -p` runs without interaction. `--bare` skips hooks, skills, MCP servers, auto memory and CLAUDE.md so every runner behaves the same.",
+      "`--allowedTools` pre-approves only what the job needs. `--output-format json` returns the result with session ID and `total_cost_usd`; `--json-schema` adds `structured_output`.",
+      "Bound every run: `--max-turns` and `--max-budget-usd` stop a loop that is not converging.",
+      "Event-driven: the GitHub Action responds to `@claude` mentions or runs a fixed prompt on workflow events such as a failed build or a new issue.",
+      "Scheduled: cloud tasks run without your machine with a 1-hour minimum interval; `/loop` is session-scoped polling down to 1 minute.",
+      "A first responder to a CI failure should gather logs, diagnose and open a pull request or comment. Merging, deploying and deleting stay behind human approval."
+     ],
+     "tip": "For a nightly or CI-triggered agent, pick the option with scoped tools, turn and budget caps, and a pull request as output. An agent that pushes straight to main is the trap.",
+     "diagram": "flowchart LR\n  A[Schedule or CI event] --> B[claude -p with bare mode]\n  B --> C[Allowed tools only, turn and budget caps]\n  C --> D[JSON result]\n  D --> E{Succeeded?}\n  E -->|yes| F[Open pull request or post comment]\n  E -->|no| G[Alert a human with the session ID]",
+     "video": {
+      "id": "gv0WHhKelSE",
+      "title": "Claude Code best practices | Code w/ Claude",
+      "channel": "Anthropic",
+      "min": 26
+     },
+     "source": {
+      "title": "Run Claude Code programmatically",
+      "url": "https://code.claude.com/docs/en/headless"
+     }
+    },
+    {
+     "objective": "Organization-Wide Coding Agent Configuration: managed policies, MCP allowlists, telemetry, gateway routing and shared assets.",
+     "title": "Organization-wide policy: settings, MCP, gateway, telemetry",
+     "gist": "Company rules belong in managed configuration that developers cannot override, with telemetry to see what the fleet is doing.",
+     "points": [
+      "Managed settings have the highest precedence. They arrive as server-managed settings, an MDM policy or a `managed-settings.json` file.",
+      "Server-managed settings (Team and Enterprise plans) are fetched at startup and refreshed hourly. Endpoint-managed files give stronger guarantees because the OS protects them.",
+      "User allow rules still merge with managed ones unless `allowManagedPermissionRulesOnly` is set.",
+      "MCP: `managed-mcp.json` deploys a fixed server set. `allowedMcpServers` and `deniedMcpServers` filter what users add; `allowManagedMcpServersOnly: true` makes the allowlist binding.",
+      "An LLM gateway centralises usage tracking by developer or team, budgets and rate limits, and audit logging of every model request.",
+      "Set the OpenTelemetry variables in managed settings so all sessions report. Break down `claude_code.token.usage` and `claude_code.cost.usage` by user, team and model to find fleet problems."
+     ],
+     "tip": "For anything that must hold for every developer, the answer is a managed setting or managed MCP file. A shared project settings file or a wiki page can be overridden or ignored.",
+     "diagram": "flowchart TD\n  A[Admin policy] --> B[Managed settings]\n  A --> C[Managed MCP allowlist]\n  A --> D[LLM gateway]\n  B --> E[Developer sessions]\n  C --> E\n  E --> D\n  D --> F[Model provider]\n  E --> G[OpenTelemetry collector]\n  G --> H[Fleet dashboards]",
+     "video": null,
+     "source": {
+      "title": "Control MCP server access for your organization",
+      "url": "https://code.claude.com/docs/en/managed-mcp"
+     }
+    }
+   ],
+   "cards": [
+    {
+     "q": "What does claude --worktree feature-x create?",
+     "a": "A separate checkout at .claude/worktrees/feature-x/ on a new branch worktree-feature-x, so parallel sessions do not collide."
+    },
+    {
+     "q": "How do you give a subagent its own worktree?",
+     "a": "Add isolation: worktree to the subagent's frontmatter, or ask Claude to use worktrees for its agents."
+    },
+    {
+     "q": "Environment files are missing in a new worktree. What fixes this?",
+     "a": "A .worktreeinclude file, which copies listed gitignored files such as .env into each new worktree."
+    },
+    {
+     "q": "Which work should not be split across parallel agents?",
+     "a": "Sequential tasks, edits to the same files and work with many dependencies. One session handles these better."
+    },
+    {
+     "q": "What does shadow mode mean for AI code review?",
+     "a": "The reviewer comments on real pull requests but cannot block. Its findings are compared with human review first."
+    },
+    {
+     "q": "Why does managed Code Review read REVIEW.md only from the base branch?",
+     "a": "So a pull request cannot change the reviewer's instructions with its own edits."
+    },
+    {
+     "q": "What does --bare do in a headless Claude Code run?",
+     "a": "Skips hooks, skills, MCP servers, auto memory and CLAUDE.md, so every CI runner behaves the same."
+    },
+    {
+     "q": "Which limits should every unattended agent run have?",
+     "a": "A narrow allowed-tools list, a turn cap, a budget cap, and no permission to merge or deploy without approval."
+    },
+    {
+     "q": "Cloud scheduled task or /loop: which survives closing your session?",
+     "a": "The cloud task. /loop is session-scoped. Cloud tasks have a 1-hour minimum interval."
+    },
+    {
+     "q": "Which settings level can a developer not override?",
+     "a": "Managed settings: server-managed, MDM policy or managed-settings.json. They have the highest precedence."
+    },
+    {
+     "q": "How do you enforce an approved catalog of MCP servers?",
+     "a": "Set allowedMcpServers with allowManagedMcpServersOnly: true in managed settings, or deploy a fixed managed-mcp.json."
+    },
+    {
+     "q": "What does an LLM gateway add for a fleet of coding agents?",
+     "a": "Central usage tracking, budgets and rate limits, and audit logging of every model request."
+    }
+   ]
+  }
+ ]
+}
