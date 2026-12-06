@@ -74,7 +74,7 @@
         b.onclick = () => { LB.exam = k; loadBoard(); };
         nav.append(b);
       }
-      $$("#board-period button").forEach(b => b.onclick = () => { LB.period = b.dataset.p; loadBoard(); });
+      $$("#board-period button").forEach(b => b.onclick = () => { LB.period = b.dataset.period; loadBoard(); });
       $$("#board-kind button").forEach(b => b.onclick = () => { LB.board = b.dataset.b; loadBoard(); });
     }
     $$("#board-kind button").forEach(b => b.setAttribute("aria-current", b.dataset.b === LB.board));
@@ -82,7 +82,7 @@
     $("#board-rule").textContent = mock ? `Every mock exam is its own row, ranked by score (out of 1000). A mock counts when it has at least 20 questions; paid questions are left out of the score. Ready means that mock and the one before it both scored 800 or more.`
                                         : "Ranked by questions answered right on the first try. Only a question's first answer counts.";
     $$("#board-exam button").forEach(b => b.setAttribute("aria-current", b.dataset.k === LB.exam));
-    $$("#board-period button").forEach(b => b.setAttribute("aria-current", b.dataset.p === LB.period));
+    $$("#board-period button").forEach(b => b.setAttribute("aria-current", b.dataset.period === LB.period));
     const tb = $(mock ? "#board-mock tbody" : "#board-table tbody"); tb.innerHTML = "";
     for (const r of d.rows) {
       const tr = document.createElement("tr"); if (r.me) tr.className = "me";
@@ -197,7 +197,7 @@
   function renderPick() {
     const g = $("#pick-grid"); g.innerHTML = ""; $("#home-pick").hidden = false;
     for (const e of state.exams) {
-      const b = document.createElement("button"); b.type = "button"; b.className = "pick-card"; b.dataset.exam = e.key;
+      const b = document.createElement("button"); b.type = "button"; b.className = "pick-card"; b.dataset.exam = e.key; b.dataset.p = "";   // data-p: the motion kit's scroll reveal
       b.setAttribute("aria-current", e.key === state.exam);
       const k = document.createElement("b"); k.textContent = e.short;
       const n = document.createElement("span"); n.textContent = e.name.replace(/^Claude Certified /, "");
@@ -273,10 +273,10 @@
       const li = document.createElement("li"); li.append(a); return li;
     };
     const start = $("#study-start"); start.innerHTML = "";
-    (r.start || []).forEach(l => start.append(link(l)));
+    (r.start || []).forEach(l => { const li = link(l); li.dataset.p = ""; start.append(li); });
     const pb = $("#study-playbook"); pb.innerHTML = ""; $("#study-playbook-h").hidden = !(r.playbook || []).length;
     (r.playbook || []).forEach((p, i) => {
-      const det = document.createElement("details"); det.className = "domain"; det.open = i === 0;
+      const det = document.createElement("details"); det.className = "domain"; det.dataset.p = ""; det.open = i === 0;
       det.innerHTML = `<summary><span class="dn">${esc(p.problem)}</span><span class="cov">${p.commands.length} commands</span></summary>`;
       const ul = document.createElement("ul"); ul.className = "cmds";
       p.commands.forEach(c => { const li = document.createElement("li"); li.innerHTML = `<code>${esc(c.cmd)}</code><span>${esc(c.what)}</span>`; ul.append(li); });
@@ -286,7 +286,7 @@
     const box = $("#study-domains"); box.innerHTML = "";
     (r.domains || []).forEach((d, i) => {
       const c = cov[d.domain];
-      const det = document.createElement("details"); det.className = "domain"; det.open = i === 0;
+      const det = document.createElement("details"); det.className = "domain"; det.dataset.p = ""; det.open = i === 0;
       const pct = c && c.total ? Math.round(100 * c.seen / c.total) : 0;
       det.innerHTML = `<summary><span><span class="dn">${esc(d.domain)}</span>${d.weight ? `<span class="dw">${d.weight}%</span>` : ""}</span>
         <span class="cov">${c ? `<b>${c.right}</b> right first time, ${c.seen} of ${c.total} seen` : "coverage by source bank"}</span>${ic("caret-down", "chev")}
@@ -638,7 +638,7 @@
     $("#stats-summary").textContent = `${h.coverage.seen} of ${h.coverage.total} seen, ${h.coverage.right} right first time. Predicted ${h.score} of 1000, pass ${h.pass}. ${h.verdict.replace(/^[^\w]+/, "")}`;
     const box = $("#stats-bars"); box.innerHTML = "";
     for (const d of h.coverage.domains) {
-      const row = document.createElement("div"); row.className = "bar-row";
+      const row = document.createElement("div"); row.className = "bar-row"; row.dataset.p = "";
       row.innerHTML = `<span class="bn">${esc(d.name || "Unclassified")}${d.weight ? ` <span class="muted small">${d.weight}%</span>` : ""}</span>
         <span class="bv">${d.right} right, ${d.seen}/${d.total} seen</span>
         <span class="bar"><i class="right" style="width:${100 * d.right / d.total}%"></i><i class="seen" style="width:${100 * (d.seen - d.right) / d.total}%"></i></span>`;
@@ -1254,7 +1254,7 @@
     $("#res-verdict").textContent = `${res.passed ? "Pass" : "Below the pass mark"} at ${res.pass}. ${res.right} of ${res.n} ${res.tasks ? "tasks passed" : "right"} in ${res.minutes} min${timedOut ? ", time ran out" : ""}.`;
     const box = $("#res-domains"); box.innerHTML = "";
     for (const d of res.domains) {
-      const row = document.createElement("div"); row.className = "bar-row";
+      const row = document.createElement("div"); row.className = "bar-row"; row.dataset.p = "";
       row.innerHTML = `<span class="bn">${esc(d.name)}${d.weight ? ` <span class="muted small">${d.weight}%</span>` : ""}</span><span class="bv">${d.right}/${d.n}</span>
         <span class="bar"><i class="right" style="width:${100 * d.right / d.n}%"></i></span>`;
       box.append(row);

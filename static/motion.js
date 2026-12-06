@@ -113,20 +113,15 @@
   const set = (el, k, v) => el && el.style.setProperty(k, v);
   const afterPaint = (fn) => (still ? fn() : requestAnimationFrame(() => requestAnimationFrame(fn)));   // lets a 0 -> value transition actually run
 
-  // 1. A thin accent line sweeps under the header on every view change.
-  const route = document.createElement("div");
-  route.id = "route-bar"; route.setAttribute("aria-hidden", "true"); document.body.append(route);
-  addEventListener("hashchange", () => {
-    document.documentElement.classList.add("navd");   // after the first move, content waits for the curtain
-    route.classList.remove("go"); void route.offsetWidth; route.classList.add("go");
-  });
+  // 1. Fonts. (The view change itself is the motion kit's view transition, started in app.js.)
   const fonts = document.createElement("link");       // the new type system: Instrument Serif (display), Hanken Grotesk (text), DM Mono (labels)
   fonts.rel = "stylesheet";
   fonts.href = "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap";
   document.head.append(fonts);
 
-  // 2. Staggered entrance: number the children of every list app.js (re)builds; CSS turns --n into a delay.
-  ["#study-start", "#study-domains", "#study-playbook", "#stats-bars", "#res-domains", "#exam-sizes", "#pick-grid", "#cram-body", "#res-list", "#board-table tbody"].forEach((s) => {
+  // 2. Stagger: number the children of the lists app.js (re)builds; CSS turns --n into a delay (entrance of the three
+  //    lists that keep their own, and the bar draw-in of the rest, whose rows rise in with the motion kit's data-p).
+  ["#study-domains", "#study-playbook", "#stats-bars", "#res-domains", "#exam-sizes", "#cram-body", "#res-list"].forEach((s) => {
     const box = $(s);
     watch(box, () => [...box.children].forEach((c, i) => set(c, "--n", Math.min(i, 12))), { childList: true });
   });

@@ -37,7 +37,7 @@
       <h2>Which certification are you taking?</h2>
       <div class="pick-grid" id="pick-grid"></div>
     </div>
-    <div class="leader" id="home-leader" hidden></div>
+    <div class="leader" id="home-leader" data-p hidden></div>
     <div class="track-cta" id="track-cta" hidden><span>Save your progress to see your own score, study plan and whether you are ready for the exam.</span><button class="btn btn-accent" type="button" id="track-on">Save my progress</button></div>
     <div class="hero">
       <div class="hero-text">
@@ -223,13 +223,13 @@
     <p class="muted small" id="board-rule">Ranked by questions answered right on the first try. Only a question's first answer counts.</p>
     <div class="row" id="board-filters">
       <nav class="exams" id="board-exam" aria-label="Exam"></nav>
-      <nav class="exams" id="board-period" aria-label="Period"><button type="button" data-p="week">This week</button><button type="button" data-p="all">All time</button></nav>
+      <nav class="exams" id="board-period" aria-label="Period"><button type="button" data-period="week">This week</button><button type="button" data-period="all">All time</button></nav>
     </div>
-    <section class="lb-summary banter" id="board-banter" aria-live="polite" hidden></section>
-    <div class="board-me" id="board-me"></div>
-    <section class="lb-summary" id="board-summary" aria-live="polite" hidden></section>
-    <table class="board" id="board-table" aria-label="Leaderboard"><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Done</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Accuracy</th><th scope="col">Strongest topic</th><th scope="col">Weakest topic</th></tr></thead><tbody></tbody></table>
-    <table class="board" id="board-mock" aria-label="Mock exam leaderboard" hidden><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Exam</th><th scope="col">Score</th><th scope="col">Result</th><th scope="col">Questions</th><th scope="col">Taken</th><th scope="col">Ready for the exam?</th></tr></thead><tbody></tbody></table>
+    <section class="lb-summary banter" id="board-banter" data-p aria-live="polite" hidden></section>
+    <div class="board-me" id="board-me" data-p></div>
+    <section class="lb-summary" id="board-summary" data-p aria-live="polite" hidden></section>
+    <table class="board" id="board-table" data-p aria-label="Leaderboard"><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Done</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Accuracy</th><th scope="col">Strongest topic</th><th scope="col">Weakest topic</th></tr></thead><tbody></tbody></table>
+    <table class="board" id="board-mock" data-p aria-label="Mock exam leaderboard" hidden><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Exam</th><th scope="col">Score</th><th scope="col">Result</th><th scope="col">Questions</th><th scope="col">Taken</th><th scope="col">Ready for the exam?</th></tr></thead><tbody></tbody></table>
     <p class="muted small" id="board-empty" role="status" hidden>Nobody is on this board yet.</p>
   </section>
 
@@ -238,9 +238,9 @@
     <h2>Progress</h2>
     <p class="muted" id="stats-summary"></p>
     <div class="bars" id="stats-bars"></div>
-    <section class="lb-summary" id="stats-coach" aria-live="polite" hidden></section>
-    <section class="lb-summary" id="stats-mocks" hidden></section>
-    <div class="danger">
+    <section class="lb-summary" id="stats-coach" data-p aria-live="polite" hidden></section>
+    <section class="lb-summary" id="stats-mocks" data-p hidden></section>
+    <div class="danger" data-p>
       <h3>Bank</h3>
       <div class="row">
         <button class="btn" type="button" data-act="refresh"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Refresh bank</button>
