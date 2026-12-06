@@ -13,9 +13,10 @@
     $$(".view").forEach(s => s.hidden = s.id !== `view-${state.view}`);
     $$(".views a").forEach(a => a.setAttribute("aria-current", a.dataset.view === state.view || (state.view === "cram" && a.dataset.view === "study")));
     ({ home: loadHome, study: loadStudy, quiz: openQuiz, exam: loadExam, stats: loadStats, cram: loadCram, board: loadBoard })[state.view]();
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });   // the motion kit sets scroll-behavior: smooth; a view change still jumps to the top
   }
-  window.addEventListener("hashchange", route);
+  // motion kit: the view change runs as a view transition (old view lifts away, new one rises in, the rail stays still)
+  window.addEventListener("hashchange", () => document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches ? document.startViewTransition(route) : route());
 
   // ── Exams ─────────────────────────────────────────────────────────────────
   async function init() {
@@ -963,7 +964,7 @@
     peek.list = peekList();
     if (!peek.list.length) { apply({ op: "error", html: "No earlier answered question yet." }); return; }
     peek.i = peek.list.length - 1;
-    feed.hidden = true; $("#peek").hidden = false; showPeek(); window.scrollTo({ top: 0 });
+    feed.hidden = true; $("#peek").hidden = false; showPeek(); window.scrollTo({ top: 0, behavior: "instant" });
   };
   $("#peek-older").onclick = () => { if (peek.i > 0) { peek.i--; showPeek(); } };
   $("#peek-newer").onclick = () => { if (peek.i < peek.list.length - 1) { peek.i++; showPeek(); } };
@@ -1291,7 +1292,7 @@
       el.append(a); addFlag(el, r.id, a);
       list.append(el); addTopic(el); addDecode(el, r.id, true);
     }
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
   $("#res-again").onclick = () => { EX.run = null; loadExam(); };
   // The coach's read of this mock (web.py /exam/debrief): headline, the domains to fix with their notes, the next step

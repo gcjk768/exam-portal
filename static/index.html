@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="static/app.css">
+<link rel="stylesheet" href="static/motion.css">
 </head>
 <body>
 <header class="top" role="banner">
@@ -59,17 +60,17 @@
           </div>
         </div>
         <div class="doors">
-          <a class="door" href="#study" data-view="study">
+          <a class="door" data-p href="#study" data-view="study">
             <i class="ph ph-book-open-text door-i" aria-hidden="true"></i>
             <span class="door-k">Study</span>
             <span class="door-d" id="door-study">Reading list by domain and study cards</span>
           </a>
-          <a class="door door-accent" href="#quiz" data-view="quiz" id="door-quiz">
+          <a class="door door-accent" data-p href="#quiz" data-view="quiz" id="door-quiz">
             <i class="ph ph-lightning door-i" aria-hidden="true"></i>
             <span class="door-k">Quiz</span>
             <span class="door-d" id="door-quiz-d">A random question, unseen first</span>
           </a>
-          <a class="door" href="#exam" data-view="exam">
+          <a class="door" data-p href="#exam" data-view="exam">
             <i class="ph ph-timer door-i" aria-hidden="true"></i>
             <span class="door-k">Exam</span>
             <span class="door-d" id="door-exam-d">Timed mock exam, scored at the end</span>
@@ -191,14 +192,14 @@
       </div>
     </div>
     <div id="exam-result" hidden>
-      <div class="result-head">
+      <div class="result-head" data-p>
         <div class="score-strip"><strong id="res-score">0</strong><span id="res-verdict"></span></div>
         <div class="row">
           <button class="btn" type="button" id="res-again"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>New exam</button>
           <a class="btn" href="#stats" data-view="stats"><i class="ph ph-chart-bar" aria-hidden="true"></i>Stats</a>
         </div>
       </div>
-      <section class="lb-summary" id="res-debrief" aria-live="polite" hidden></section>
+      <section class="lb-summary" id="res-debrief" data-p aria-live="polite" hidden></section>
       <div class="bars" id="res-domains"></div>
       <h3>Review</h3>
       <div class="feed" id="res-list"></div>

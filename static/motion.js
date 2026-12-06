@@ -186,7 +186,7 @@
                   ["right", "Right first time", "Questions you answered correctly the first time you saw them."],
                   ["pred", "Predicted score", "Predicted exam score from your answers so far, weighted by domain. The pass mark sits beside it."],
                   ["pass", "Pass mark", "The score you need to pass this exam, on the same 1000 scale as the predicted score."]];
-    tiles.innerHTML = defs.map(([id, k]) => `<button type="button" class="tile" data-t="${id}"><span class="tile-k">${k}</span><strong class="tile-v">0</strong><small class="tile-s"></small><span class="tile-bar"><b></b>${id === "pred" ? '<s class="tick"></s>' : ""}</span></button>`).join("");
+    tiles.innerHTML = defs.map(([id, k]) => `<button type="button" class="tile" data-p data-t="${id}"><span class="tile-k">${k}</span><strong class="tile-v">0</strong><small class="tile-s"></small><span class="tile-bar"><b></b>${id === "pred" ? '<s class="tick"></s>' : ""}</span></button>`).join("");
     const pill = document.createElement("p"); pill.className = "readiness"; pill.hidden = true;
     sum.before(tiles); sum.after(pill);
     const legend = document.createElement("p"); legend.className = "legend";

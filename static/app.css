@@ -1281,3 +1281,11 @@ html.navd { --base: .32s; }
   #board-mock tr.me { background: var(--accent); box-shadow: inset 8px 0 0 var(--accent-ink); }   /* your rows: one block, not a patch per cell */
   #board-mock tr.me td, #board-mock tr.me:hover td { background: transparent; box-shadow: none; padding-left: 0; color: var(--accent-ink); }
 }
+
+/* motion kit (static/motion.css, linked after this file): it names the first header mk-nav so the bar stays still on a view change.
+   Below 1000px the header is a plain static block and the section links are the fixed dock; a view-transition-name makes the header
+   a stacking context, which put the dock (z-index 40) under the page. So here the dock carries the name and the header does not. */
+@media (max-width: 999px) {
+  body > header.top:first-child { view-transition-name: none; }
+  .top .views { view-transition-name: mk-nav; }
+}
