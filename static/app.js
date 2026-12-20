@@ -1116,7 +1116,7 @@
     const unit = modeTasks ? "tasks" : "questions";
     $("#exam-blurb").textContent = modeTasks
       ? "Like the real sitting: hands-on tasks, a countdown at the real pace, no feedback until you submit. Type the commands or YAML you would run; Claude grades each task against the reference solution."
-      : "Like the real sitting: no feedback until you submit, a countdown at the real pace, scored on the 1000 scale. A full exam runs under exam conditions: no pause, flag for review, strike out options, and a review screen before you end the exam.";
+      : "Like the real sitting: no feedback until you submit, a countdown at the real pace, scored on the 1000 scale. A full exam runs under exam conditions: flag for review, strike out options, and a review screen before you end the exam.";
     const box = $("#exam-sizes"); box.innerHTML = "";
     $("#exam-form-note").hidden = !(e.forms && !modeTasks);
     if (e.forms && !modeTasks) {                           // real-format form: scenario sets shown beside the question, as the real exam does
@@ -1140,7 +1140,7 @@
     const r = await (await post("/exam/start", { n, form })).json();
     for (const q of r.questions) if (q.options?.length) q.order = shuffled(q.options).map(o => o.l);   // the banks lean on one letter: rotate it, like the quiz
     EX.run = { questions: r.questions, minutes: r.minutes, started: Date.now(), answers: {}, done: false, tasks: !!r.tasks,
-               real: !!r.real, scenarios: r.scenarios || null, flags: {}, struck: {} };   // real: exam conditions (no pause, flag, strike-out, review screen)
+               real: !!r.real, scenarios: r.scenarios || null, flags: {}, struck: {} };   // real: exam conditions (flag, strike-out, review screen, no auto-advance)
     EX.cur = 0; EX.review = false; saveExam(); showExamRun();
   }
   function saveExam() { localStorage.setItem(EX.key(), JSON.stringify(EX.run)); }
@@ -1156,7 +1156,6 @@
   function showPause() {
     const p = !!EX.run.paused, b = $("#exam-pause");
     b.setAttribute("aria-pressed", String(p));
-    b.hidden = !!EX.run.real;                              // the real exam has no pause
     b.innerHTML = p ? `${ic("play")}<span class="lbl">Resume</span>` : `${ic("pause")}<span class="lbl">Pause</span>`;
     $("#exam-paused").hidden = !p;
     for (const s of ["#exam-nav", "#exam-q", ".exam-move"]) $(s).hidden = p;
@@ -1165,7 +1164,7 @@
     if (!EX.run || EX.run.done) return;
     if (EX.run.paused) { EX.run.started += Date.now() - EX.run.paused; EX.run.paused = null; }
     else EX.run.paused = Date.now();
-    saveExam(); showPause(); tickExam();
+    saveExam(); showPause(); renderExamNav(); tickExam();   // renderExamNav: on the review screen the Previous/Next row stays hidden after a resume
   };
   function tickExam() {
     if (!EX.run || EX.run.done) return clearInterval(EX.timer);

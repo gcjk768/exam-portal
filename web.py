@@ -1877,7 +1877,7 @@ def api_exam_start(key: str, body: ExamStart, req: Request):
         return {"questions": qs, "scenarios": {sc["id"]: {"title": sc["title"], "text": sc["text"]} for sc in scenarios}, "form": fid,
                 "minutes": e.minutes, "n": len(qs), "pass": e.mod.PASS, "tasks": False, "real": True, "scored": SCORED.get(key)}
     n = max(1, min(body.n or n_exam, len(pool)))
-    real = n >= n_exam and not mode_tasks                      # full length: exam conditions on the page (no pause, flag for review, review screen)
+    real = n >= n_exam and not mode_tasks                      # full length: exam conditions on the page (flag for review, strike-out, review screen)
     minutes = e.minutes if n >= n_exam else max(5, round(e.minutes * n / n_exam))   # same pace as the real exam
     return {"questions": exam_pick(e, n, pub, real), "minutes": minutes, "n": n, "pass": e.mod.PASS, "tasks": mode_tasks,
             "real": real, "scored": SCORED.get(key) if real else None}
