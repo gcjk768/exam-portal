@@ -1324,7 +1324,7 @@
       ? `${res.passed ? "Pass" : "Fail"}. Scaled score ${res.score}, pass mark ${res.pass}. ${res.scored_right} of ${res.scored} scored questions right in ${res.minutes} min${timedOut ? ", time ran out" : ""}.`
       : `${res.passed ? "Pass" : "Below the pass mark"} at ${res.pass}. ${res.right} of ${res.n} ${res.tasks ? "tasks passed" : "right"} in ${res.minutes} min${timedOut ? ", time ran out" : ""}.`;
     $("#res-note").hidden = !res.real;
-    if (res.real) $("#res-note").textContent = `${res.n - res.scored} of the ${res.n} questions were unscored, as in the real exam, and the review below marks them. The score is an estimate: the real scaling is not published, so this is the share of scored questions right on the 1000 scale. The bars show the share right in each domain, as the real score report does.`;
+    if (res.real) $("#res-note").textContent = `${res.n > res.scored ? `${res.n - res.scored} of the ${res.n} questions were unscored, as in the real exam, and the review below marks them` : `All ${res.n} questions count, as in the real exam`}. The score is an estimate: the real scaling is not published, so this is the share of scored questions right on the 1000 scale. The bars show the share right in each domain, as the real score report does.`;
     const box = $("#res-domains"); box.innerHTML = "";
     for (const d of res.domains) {
       const row = document.createElement("div"); row.className = "bar-row"; row.dataset.p = "";

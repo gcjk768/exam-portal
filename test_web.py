@@ -754,6 +754,17 @@ assert _b["real"] and "scenarios" not in _b and not c.post("/api/ccarp/exam/star
 _r = c.post("/api/ccarp/exam/submit", json={"answers": {q["id"]: [] for q in _b["questions"]}, "minutes_used": 5}).json()
 assert _r["real"] and _r["scored"] == 60 and sum(bool(x.get("unscored")) for x in _r["results"]) == 10
 assert not c.post("/api/ccarp/exam/submit", json={"answers": {q["id"]: [] for q in _b["questions"][:10]}, "minutes_used": 5}).json()["real"]
+# an exam without pretest items (CCAR-F: all 60 count): a form sitting still gets the real report, with nothing left out
+_n = web.SCORED.pop("ccarp")
+_r = c.post("/api/ccarp/exam/submit", json={"answers": {q["id"]: sorted(_e.form_q[q["id"]]["answer"]) for q in _f["questions"]}, "minutes_used": 100}).json()
+assert _r["real"] and _r["scored"] == 70 and _r["score"] == 1000 and not any(x.get("unscored") for x in _r["results"])
+web.SCORED["ccarp"] = _n
+# every forms file has full-length forms of whole scenarios, unique ids and keys among the options
+for _fj in sorted((ROOT / "study" / "forms").glob("*.json")):
+    for _fid, _scs in json.loads(_fj.read_text(encoding="utf-8"))["forms"].items():
+        _qs = [q for sc in _scs for q in sc["questions"]]
+        assert len(_qs) == web.META[_fj.stem][2] and len({q["id"] for q in _qs}) == len(_qs), (_fj.name, _fid, len(_qs))
+        assert all(q["correct"] and set(q["correct"]) <= set("ABCDE"[:len(q["options"])]) and q["explanation"] for q in _qs), (_fj.name, _fid)
 # the review uses the letters the exam showed: the page sends each question's shown order (bank letters, top to bottom)
 _q = next(q for q in _e.form_q.values() if q["answer"] == {"C"} and len(q["letters"]) == 4 and q["explanation"].startswith("C is correct"))
 _r = c.post("/api/ccarp/exam/submit", json={"answers": {_q["id"]: ["C"]}, "orders": {_q["id"]: ["C", "A", "D", "B"]}, "minutes_used": 1}).json()["results"][0]

@@ -1351,11 +1351,12 @@ async def exam_submit(exam: Exam, answers: dict[str, list[str]], minutes_used: f
     # A full-length mock of an exam with pretest items is scored like the real one: some items do not count and nobody is told
     # which. The scaled-score formula is not published, so this is the plain share of the scored items on the 1000 scale
     # (floor 100), which is a little stricter than a 100-to-1000 line.
-    real = exam.key in SCORED and len(results) >= exam.n_exam and not any(r["task"] for r in results)
+    # A real-format form of an exam without pretest items (CCAR-F: all 60 count) gets the same report with nothing left out.
+    real = (exam.key in SCORED or bool(form)) and len(results) >= exam.n_exam and not any(r["task"] for r in results)
     scored = results
     if real:
         rng = random.Random(",".join(sorted(r["id"] for r in results)))
-        for r in rng.sample(results, len(results) - SCORED[exam.key]):
+        for r in rng.sample(results, max(0, len(results) - SCORED.get(exam.key, len(results)))):
             r["unscored"] = True
         scored = [r for r in results if not r.get("unscored")]
         score = max(100, round(1000 * sum(r["right"] for r in scored) / len(scored)))
