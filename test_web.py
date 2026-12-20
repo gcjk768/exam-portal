@@ -766,12 +766,12 @@ for _fj in sorted((ROOT / "study" / "forms").glob("*.json")):
         assert len(_qs) == web.META[_fj.stem][2] and len({q["id"] for q in _qs}) == len(_qs), (_fj.name, _fid, len(_qs))
         assert all(q["correct"] and set(q["correct"]) <= set("ABCDE"[:len(q["options"])]) and q["explanation"] for q in _qs), (_fj.name, _fid)
 # the review uses the letters the exam showed: the page sends each question's shown order (bank letters, top to bottom)
-_q = next(q for q in _e.form_q.values() if q["answer"] == {"C"} and len(q["letters"]) == 4 and q["explanation"].startswith("C is correct"))
+_q = next(q for q in _e.form_q.values() if q["answer"] == {"C"} and len(q["letters"]) == 4 and q["explanation"].startswith("Option C is correct"))
 _r = c.post("/api/ccarp/exam/submit", json={"answers": {_q["id"]: ["C"]}, "orders": {_q["id"]: ["C", "A", "D", "B"]}, "minutes_used": 1}).json()["results"][0]
 assert _r["right"] and _r["correct"] == ["A"] and _r["picked"] == ["A"] and _r["picked_bank"] == ["C"], _r   # bank C was shown first, as A
 assert [o["l"] for o in _r["options"]] == ["A", "B", "C", "D"] and _r["options"][0]["t"] == web.options_of(_q)[2]["t"]
-assert _r["explanation"].startswith("A is correct"), _r["explanation"][:60]
+assert _r["explanation"].startswith("Option A is correct"), _r["explanation"][:60]
 _r = c.post("/api/ccarp/exam/submit", json={"answers": {_q["id"]: ["C"]}, "orders": {_q["id"]: ["C", "A"]}, "minutes_used": 1}).json()["results"][0]
-assert _r["correct"] == ["C"] and _r["explanation"].startswith("C is correct")                                # a bad order: bank letters as before
+assert _r["correct"] == ["C"] and _r["explanation"].startswith("Option C is correct")                                # a bad order: bank letters as before
 web.PATH_EXAMS.clear()
 print("ok: all web tests passed")
