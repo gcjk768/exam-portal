@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="static/app.css">
+<link rel="stylesheet" href="static/motion.css">
 </head>
 <body>
 <header class="top" role="banner">
@@ -36,7 +37,7 @@
       <h2>Which certification are you taking?</h2>
       <div class="pick-grid" id="pick-grid"></div>
     </div>
-    <div class="leader" id="home-leader" hidden></div>
+    <div class="leader" id="home-leader" data-p hidden></div>
     <div class="track-cta" id="track-cta" hidden><span>Save your progress to see your own score, study plan and whether you are ready for the exam.</span><button class="btn btn-accent" type="button" id="track-on">Save my progress</button></div>
     <div class="hero">
       <div class="hero-text">
@@ -59,17 +60,17 @@
           </div>
         </div>
         <div class="doors">
-          <a class="door" href="#study" data-view="study">
+          <a class="door" data-p href="#study" data-view="study">
             <i class="ph ph-book-open-text door-i" aria-hidden="true"></i>
             <span class="door-k">Study</span>
             <span class="door-d" id="door-study">Reading list by domain and study cards</span>
           </a>
-          <a class="door door-accent" href="#quiz" data-view="quiz" id="door-quiz">
+          <a class="door door-accent" data-p href="#quiz" data-view="quiz" id="door-quiz">
             <i class="ph ph-lightning door-i" aria-hidden="true"></i>
             <span class="door-k">Quiz</span>
             <span class="door-d" id="door-quiz-d">A random question, unseen first</span>
           </a>
-          <a class="door" href="#exam" data-view="exam">
+          <a class="door" data-p href="#exam" data-view="exam">
             <i class="ph ph-timer door-i" aria-hidden="true"></i>
             <span class="door-k">Exam</span>
             <span class="door-d" id="door-exam-d">Timed mock exam, scored at the end</span>
@@ -174,6 +175,7 @@
       <div class="sizes" id="exam-sizes"></div>
       <button class="btn" type="button" id="exam-last" hidden><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i><span class="lbl">Review your last mock</span></button>
       <p class="muted small">Answers count towards your progress and the weekly report, the same as the quiz.</p>
+      <p class="muted small" id="exam-form-note" hidden>The real-format exam uses original practice questions written in the style and length of the official samples. They are not real exam questions. They stay out of the quiz so that each form is unseen when you sit it, and they do not count towards your progress.</p>
     </div>
     <div id="exam-run" hidden>
       <div class="exam-bar">
@@ -191,14 +193,15 @@
       </div>
     </div>
     <div id="exam-result" hidden>
-      <div class="result-head">
+      <div class="result-head" data-p>
         <div class="score-strip"><strong id="res-score">0</strong><span id="res-verdict"></span></div>
         <div class="row">
           <button class="btn" type="button" id="res-again"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>New exam</button>
           <a class="btn" href="#stats" data-view="stats"><i class="ph ph-chart-bar" aria-hidden="true"></i>Stats</a>
         </div>
       </div>
-      <section class="lb-summary" id="res-debrief" aria-live="polite" hidden></section>
+      <p class="muted small" id="res-note" hidden></p>
+      <section class="lb-summary" id="res-debrief" data-p aria-live="polite" hidden></section>
       <div class="bars" id="res-domains"></div>
       <h3>Review</h3>
       <div class="feed" id="res-list"></div>
@@ -222,13 +225,13 @@
     <p class="muted small" id="board-rule">Ranked by questions answered right on the first try. Only a question's first answer counts.</p>
     <div class="row" id="board-filters">
       <nav class="exams" id="board-exam" aria-label="Exam"></nav>
-      <nav class="exams" id="board-period" aria-label="Period"><button type="button" data-p="week">This week</button><button type="button" data-p="all">All time</button></nav>
+      <nav class="exams" id="board-period" aria-label="Period"><button type="button" data-period="week">This week</button><button type="button" data-period="all">All time</button></nav>
     </div>
-    <section class="lb-summary banter" id="board-banter" aria-live="polite" hidden></section>
-    <div class="board-me" id="board-me"></div>
-    <section class="lb-summary" id="board-summary" aria-live="polite" hidden></section>
-    <table class="board" id="board-table" aria-label="Leaderboard"><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Done</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Accuracy</th><th scope="col">Strongest topic</th><th scope="col">Weakest topic</th></tr></thead><tbody></tbody></table>
-    <table class="board" id="board-mock" aria-label="Mock exam leaderboard" hidden><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Exam</th><th scope="col">Score</th><th scope="col">Result</th><th scope="col">Questions</th><th scope="col">Taken</th><th scope="col">Ready for the exam?</th></tr></thead><tbody></tbody></table>
+    <section class="lb-summary banter" id="board-banter" data-p aria-live="polite" hidden></section>
+    <div class="board-me" id="board-me" data-p></div>
+    <section class="lb-summary" id="board-summary" data-p aria-live="polite" hidden></section>
+    <table class="board" id="board-table" data-p aria-label="Leaderboard"><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Done</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Accuracy</th><th scope="col">Strongest topic</th><th scope="col">Weakest topic</th></tr></thead><tbody></tbody></table>
+    <table class="board" id="board-mock" data-p aria-label="Mock exam leaderboard" hidden><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Exam</th><th scope="col">Score</th><th scope="col">Result</th><th scope="col">Questions</th><th scope="col">Taken</th><th scope="col">Ready for the exam?</th></tr></thead><tbody></tbody></table>
     <p class="muted small" id="board-empty" role="status" hidden>Nobody is on this board yet.</p>
   </section>
 
@@ -237,9 +240,9 @@
     <h2>Progress</h2>
     <p class="muted" id="stats-summary"></p>
     <div class="bars" id="stats-bars"></div>
-    <section class="lb-summary" id="stats-coach" aria-live="polite" hidden></section>
-    <section class="lb-summary" id="stats-mocks" hidden></section>
-    <div class="danger">
+    <section class="lb-summary" id="stats-coach" data-p aria-live="polite" hidden></section>
+    <section class="lb-summary" id="stats-mocks" data-p hidden></section>
+    <div class="danger" data-p>
       <h3>Bank</h3>
       <div class="row">
         <button class="btn" type="button" data-act="refresh"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Refresh bank</button>

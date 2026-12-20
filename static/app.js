@@ -13,9 +13,10 @@
     $$(".view").forEach(s => s.hidden = s.id !== `view-${state.view}`);
     $$(".views a").forEach(a => a.setAttribute("aria-current", a.dataset.view === state.view || (state.view === "cram" && a.dataset.view === "study")));
     ({ home: loadHome, study: loadStudy, quiz: openQuiz, exam: loadExam, stats: loadStats, cram: loadCram, board: loadBoard })[state.view]();
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });   // the motion kit sets scroll-behavior: smooth; a view change still jumps to the top
   }
-  window.addEventListener("hashchange", route);
+  // motion kit: the view change runs as a view transition (old view lifts away, new one rises in, the rail stays still)
+  window.addEventListener("hashchange", () => document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches ? document.startViewTransition(route) : route());
 
   // ── Exams ─────────────────────────────────────────────────────────────────
   async function init() {
@@ -73,7 +74,7 @@
         b.onclick = () => { LB.exam = k; loadBoard(); };
         nav.append(b);
       }
-      $$("#board-period button").forEach(b => b.onclick = () => { LB.period = b.dataset.p; loadBoard(); });
+      $$("#board-period button").forEach(b => b.onclick = () => { LB.period = b.dataset.period; loadBoard(); });
       $$("#board-kind button").forEach(b => b.onclick = () => { LB.board = b.dataset.b; loadBoard(); });
     }
     $$("#board-kind button").forEach(b => b.setAttribute("aria-current", b.dataset.b === LB.board));
@@ -81,7 +82,7 @@
     $("#board-rule").textContent = mock ? `Every mock exam is its own row, ranked by score (out of 1000). A mock counts when it has at least 20 questions; paid questions are left out of the score. Ready means that mock and the one before it both scored 800 or more.`
                                         : "Ranked by questions answered right on the first try. Only a question's first answer counts.";
     $$("#board-exam button").forEach(b => b.setAttribute("aria-current", b.dataset.k === LB.exam));
-    $$("#board-period button").forEach(b => b.setAttribute("aria-current", b.dataset.p === LB.period));
+    $$("#board-period button").forEach(b => b.setAttribute("aria-current", b.dataset.period === LB.period));
     const tb = $(mock ? "#board-mock tbody" : "#board-table tbody"); tb.innerHTML = "";
     for (const r of d.rows) {
       const tr = document.createElement("tr"); if (r.me) tr.className = "me";
@@ -196,7 +197,7 @@
   function renderPick() {
     const g = $("#pick-grid"); g.innerHTML = ""; $("#home-pick").hidden = false;
     for (const e of state.exams) {
-      const b = document.createElement("button"); b.type = "button"; b.className = "pick-card"; b.dataset.exam = e.key;
+      const b = document.createElement("button"); b.type = "button"; b.className = "pick-card"; b.dataset.exam = e.key; b.dataset.p = "";   // data-p: the motion kit's scroll reveal
       b.setAttribute("aria-current", e.key === state.exam);
       const k = document.createElement("b"); k.textContent = e.short;
       const n = document.createElement("span"); n.textContent = e.name.replace(/^Claude Certified /, "");
@@ -272,10 +273,10 @@
       const li = document.createElement("li"); li.append(a); return li;
     };
     const start = $("#study-start"); start.innerHTML = "";
-    (r.start || []).forEach(l => start.append(link(l)));
+    (r.start || []).forEach(l => { const li = link(l); li.dataset.p = ""; start.append(li); });
     const pb = $("#study-playbook"); pb.innerHTML = ""; $("#study-playbook-h").hidden = !(r.playbook || []).length;
     (r.playbook || []).forEach((p, i) => {
-      const det = document.createElement("details"); det.className = "domain"; det.open = i === 0;
+      const det = document.createElement("details"); det.className = "domain"; det.dataset.p = ""; det.open = i === 0;
       det.innerHTML = `<summary><span class="dn">${esc(p.problem)}</span><span class="cov">${p.commands.length} commands</span></summary>`;
       const ul = document.createElement("ul"); ul.className = "cmds";
       p.commands.forEach(c => { const li = document.createElement("li"); li.innerHTML = `<code>${esc(c.cmd)}</code><span>${esc(c.what)}</span>`; ul.append(li); });
@@ -285,7 +286,7 @@
     const box = $("#study-domains"); box.innerHTML = "";
     (r.domains || []).forEach((d, i) => {
       const c = cov[d.domain];
-      const det = document.createElement("details"); det.className = "domain"; det.open = i === 0;
+      const det = document.createElement("details"); det.className = "domain"; det.dataset.p = ""; det.open = i === 0;
       const pct = c && c.total ? Math.round(100 * c.seen / c.total) : 0;
       det.innerHTML = `<summary><span><span class="dn">${esc(d.domain)}</span>${d.weight ? `<span class="dw">${d.weight}%</span>` : ""}</span>
         <span class="cov">${c ? `<b>${c.right}</b> right first time, ${c.seen} of ${c.total} seen` : "coverage by source bank"}</span>${ic("caret-down", "chev")}
@@ -637,7 +638,7 @@
     $("#stats-summary").textContent = `${h.coverage.seen} of ${h.coverage.total} seen, ${h.coverage.right} right first time. Predicted ${h.score} of 1000, pass ${h.pass}. ${h.verdict.replace(/^[^\w]+/, "")}`;
     const box = $("#stats-bars"); box.innerHTML = "";
     for (const d of h.coverage.domains) {
-      const row = document.createElement("div"); row.className = "bar-row";
+      const row = document.createElement("div"); row.className = "bar-row"; row.dataset.p = "";
       row.innerHTML = `<span class="bn">${esc(d.name || "Unclassified")}${d.weight ? ` <span class="muted small">${d.weight}%</span>` : ""}</span>
         <span class="bv">${d.right} right, ${d.seen}/${d.total} seen</span>
         <span class="bar"><i class="right" style="width:${100 * d.right / d.total}%"></i><i class="seen" style="width:${100 * (d.seen - d.right) / d.total}%"></i></span>`;
@@ -963,7 +964,7 @@
     peek.list = peekList();
     if (!peek.list.length) { apply({ op: "error", html: "No earlier answered question yet." }); return; }
     peek.i = peek.list.length - 1;
-    feed.hidden = true; $("#peek").hidden = false; showPeek(); window.scrollTo({ top: 0 });
+    feed.hidden = true; $("#peek").hidden = false; showPeek(); window.scrollTo({ top: 0, behavior: "instant" });
   };
   $("#peek-older").onclick = () => { if (peek.i > 0) { peek.i--; showPeek(); } };
   $("#peek-newer").onclick = () => { if (peek.i < peek.list.length - 1) { peek.i++; showPeek(); } };
@@ -1070,7 +1071,9 @@
     const k = e.key.toUpperCase();
     if (state.view === "exam" && EX.run && !EX.run.done) {
       if (EX.run.paused) return;                          // paused: the questions are hidden, keys do nothing
-      if (!EX.run.tasks && /^[A-H]$/.test(k)) { $$("#exam-q .opt")[k.charCodeAt(0) - 65]?.click(); e.preventDefault(); }   // by position: the letters on screen
+      if (EX.review) return;
+      if (EX.run.real && !e.shiftKey && (k === "F" || k === "S") && $$("#exam-q .opt").length <= (k === "F" ? 5 : 8)) { $(`#exam-q [data-${k === "F" ? "flag" : "strike"}]`)?.click(); e.preventDefault(); }
+      else if (!EX.run.tasks && /^[A-H]$/.test(k)) { $$("#exam-q .opt")[k.charCodeAt(0) - 65]?.click(); e.preventDefault(); }   // by position: the letters on screen
       else if (e.key === "ArrowRight" || (!EX.run.tasks && e.key === "Enter")) $("#exam-next").click();
       else if (e.key === "ArrowLeft") $("#exam-prev").click();
       return;
@@ -1113,28 +1116,37 @@
     const unit = modeTasks ? "tasks" : "questions";
     $("#exam-blurb").textContent = modeTasks
       ? "Like the real sitting: hands-on tasks, a countdown at the real pace, no feedback until you submit. Type the commands or YAML you would run; Claude grades each task against the reference solution."
-      : "Like the real sitting: no feedback until you submit, a countdown at the real pace, scored on the 1000 scale.";
+      : "Like the real sitting: no feedback until you submit, a countdown at the real pace, scored on the 1000 scale. A full exam runs under exam conditions: no pause, flag for review, strike out options, and a review screen before you end the exam.";
     const box = $("#exam-sizes"); box.innerHTML = "";
+    $("#exam-form-note").hidden = !(e.forms && !modeTasks);
+    if (e.forms && !modeTasks) {                           // real-format form: scenario sets shown beside the question, as the real exam does
+      const b = document.createElement("button"); b.type = "button"; b.className = "size primary";
+      b.innerHTML = `<b>Real-format exam</b><span>${e.exam_n} questions in scenario sets, ${e.exam_minutes} min</span>`;
+      b.onclick = () => startExam(e.exam_n, true);
+      box.append(b);
+    }
     const pace = (n) => Math.max(5, Math.round(e.exam_minutes * n / e.exam_n));
     const sizes = modeTasks ? [[e.exam_n, e.exam_minutes, "Full exam", true], [8, pace(8), "Half exam", false], [3, pace(3), "Warm-up", false]]
                           : [[e.exam_n, e.exam_minutes, "Full exam", true], [25, pace(25), "Sprint", false], [10, pace(10), "Quick check", false]];
     for (const [n, min, label, primary] of sizes) {
       if (n > e.total) continue;
-      const b = document.createElement("button"); b.type = "button"; b.className = `size${primary ? " primary" : ""}`;
-      b.innerHTML = `<b>${n} ${unit}</b><span>${label}, ${min} min</span>`;
+      const b = document.createElement("button"); b.type = "button"; b.className = `size${primary && !(e.forms && !modeTasks) ? " primary" : ""}`;
+      b.innerHTML = `<b>${n} ${unit}</b><span>${label}${primary && e.forms && !modeTasks ? " from the question bank" : ""}, ${min} min</span>`;
       b.onclick = () => startExam(n);
       box.append(b);
     }
   }
-  async function startExam(n) {
-    const r = await (await post("/exam/start", { n })).json();
+  async function startExam(n, form = false) {
+    const r = await (await post("/exam/start", { n, form })).json();
     for (const q of r.questions) if (q.options?.length) q.order = shuffled(q.options).map(o => o.l);   // the banks lean on one letter: rotate it, like the quiz
-    EX.run = { questions: r.questions, minutes: r.minutes, started: Date.now(), answers: {}, done: false, tasks: !!r.tasks };
-    EX.cur = 0; saveExam(); showExamRun();
+    EX.run = { questions: r.questions, minutes: r.minutes, started: Date.now(), answers: {}, done: false, tasks: !!r.tasks,
+               real: !!r.real, scenarios: r.scenarios || null, flags: {}, struck: {} };   // real: exam conditions (no pause, flag, strike-out, review screen)
+    EX.cur = 0; EX.review = false; saveExam(); showExamRun();
   }
   function saveExam() { localStorage.setItem(EX.key(), JSON.stringify(EX.run)); }
   function showExamRun() {
     $("#exam-setup").hidden = true; $("#exam-run").hidden = false; $("#exam-result").hidden = true;
+    $("#exam-run").classList.toggle("real", !!EX.run.real);
     renderExamNav(); renderExamQ(); showPause(); tickExam();
     clearInterval(EX.timer); EX.timer = setInterval(tickExam, 1000);
   }
@@ -1144,6 +1156,7 @@
   function showPause() {
     const p = !!EX.run.paused, b = $("#exam-pause");
     b.setAttribute("aria-pressed", String(p));
+    b.hidden = !!EX.run.real;                              // the real exam has no pause
     b.innerHTML = p ? `${ic("play")}<span class="lbl">Resume</span>` : `${ic("pause")}<span class="lbl">Pause</span>`;
     $("#exam-paused").hidden = !p;
     for (const s of ["#exam-nav", "#exam-q", ".exam-move"]) $(s).hidden = p;
@@ -1167,20 +1180,54 @@
     const nav = $("#exam-nav"); nav.innerHTML = "";
     EX.run.questions.forEach((q, i) => {
       const b = document.createElement("button"); b.type = "button"; b.textContent = i + 1;
-      b.className = answered(q) ? "done" : "";
-      b.setAttribute("aria-current", String(i === EX.cur));
-      b.onclick = () => { EX.cur = i; renderExamNav(); renderExamQ(); };
+      b.className = (answered(q) ? "done" : "") + (EX.run.flags?.[q.id] ? " flag" : "");
+      if (EX.run.flags?.[q.id]) b.setAttribute("aria-label", `${i + 1}, flagged for review`);
+      b.setAttribute("aria-current", String(i === EX.cur && !EX.review));
+      b.onclick = () => { EX.cur = i; EX.review = false; renderExamNav(); renderExamQ(); };
       nav.append(b);
     });
+    const at = $('[aria-current="true"]', nav);            // phone, full mock: the numbers are one scrolling row, keep the current one in view
+    if (at) nav.scrollLeft = at.offsetLeft - nav.clientWidth / 2;
     const n = EX.run.questions.filter(answered).length;
     $("#exam-progress").textContent = `${n} of ${EX.run.questions.length} answered`;
     $("#exam-prev").disabled = EX.cur === 0;
     $("#exam-next").disabled = EX.cur === EX.run.questions.length - 1;
+    $(".exam-move").hidden = !!EX.review || !!EX.run.paused;
+    submitLabel(EX.run.real ? "Review and end exam" : "Submit exam");
+  }
+  // Exam conditions: the review screen the real exam shows before you end it (unanswered and flagged questions, one click back to each)
+  function renderExamReview() {
+    const qs = EX.run.questions, box = $("#exam-q"); box.className = ""; box.innerHTML = "";
+    const blank = qs.map((q, i) => [q, i]).filter(([q]) => !answered(q)), flagged = qs.map((q, i) => [q, i]).filter(([q]) => EX.run.flags[q.id]);
+    const el = document.createElement("article"); el.className = "card exam-review";
+    const list = (rows) => rows.length ? `<div class="qnav">${rows.map(([, i]) => `<button type="button" data-go="${i}">${i + 1}</button>`).join("")}</div>` : `<p class="muted">None.</p>`;
+    el.innerHTML = `<h3>Review before you end the exam</h3>
+      <p class="review-counts"><span><b>${qs.length - blank.length}</b> answered</span><span><b>${blank.length}</b> unanswered</span><span><b>${flagged.length}</b> flagged</span></p>
+      <h4>Unanswered</h4>${list(blank)}<h4>Flagged for review</h4>${list(flagged)}
+      <p class="muted small">An unanswered question is marked wrong. After you end the exam the answers cannot be changed.</p>
+      <div class="row"><button class="btn" type="button" data-back>${ic("arrow-left")}Back to the questions</button>
+      <button class="btn btn-accent" type="button" data-end>${ic("paper-plane-right")}End exam and see the score</button></div>`;
+    el.onclick = (ev) => {
+      const go = ev.target.closest("[data-go]");
+      if (go) EX.cur = +go.dataset.go;
+      if (go || ev.target.closest("[data-back]")) { EX.review = false; renderExamNav(); renderExamQ(); }
+      else if (ev.target.closest("[data-end]")) submitExam(false);
+    };
+    box.append(el);
   }
   function renderExamQ() {
-    const q = EX.run.questions[EX.cur];
+    if (EX.review) return renderExamReview();
+    const q = EX.run.questions[EX.cur], real = !!EX.run.real;
     if (EX.run.cur !== EX.cur) { EX.run.cur = EX.cur; saveExam(); }
     const box = $("#exam-q"); box.innerHTML = "";
+    const sc = q.scenario && EX.run.scenarios?.[q.scenario];
+    box.className = sc ? "split" : "";
+    if (sc) {                                              // the scenario stays beside the question (above it on a phone, where it can be folded)
+      const a = document.createElement("details"); a.className = "scn"; a.open = !EX.scnShut;
+      a.innerHTML = `<summary><span class="mono">Scenario</span>${esc(sc.title)}</summary>` + sc.text.split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join("");
+      a.ontoggle = () => { EX.scnShut = !a.open; };
+      box.append(a);
+    }
     if (q.task) {
       const el = $("#t-task").content.firstElementChild.cloneNode(true);
       setQid($(".qid", el), `${EX.cur + 1} of ${EX.run.questions.length}`, q.tag); $(".dom", el).textContent = q.domain;
@@ -1191,8 +1238,23 @@
       box.append(el); return;
     }
     const el = $("#t-question").content.firstElementChild.cloneNode(true);
-    setQid($(".qid", el), `${EX.cur + 1} of ${EX.run.questions.length}`, q.tag);
+    setQid($(".qid", el), `${EX.cur + 1} of ${EX.run.questions.length}`, real ? "" : q.tag);   // the real exam does not say where an item comes from
     $(".dom", el).textContent = q.multi ? (q.pick > 1 ? `Select ${q.pick}` : "Select all that apply") : "";
+    const struck = new Set(EX.run.struck?.[q.id] || []);
+    let striking = false;
+    const paint = () => $$(".opt", el).forEach(x => { x.setAttribute("aria-pressed", String(picked.has(x.dataset.l))); x.classList.toggle("struck", struck.has(x.dataset.l)); });
+    const strike = (l) => { struck.has(l) ? struck.delete(l) : struck.add(l); EX.run.struck[q.id] = [...struck]; saveExam(); paint(); };
+    if (real) {
+      const tools = document.createElement("div"); tools.className = "exam-tools";
+      tools.innerHTML = `<button class="btn" type="button" data-flag aria-pressed="${!!EX.run.flags[q.id]}" title="Flag this question for review (key F)">${ic("flag")}<span class="lbl">Flag for review</span></button>
+        <button class="btn" type="button" data-strike aria-pressed="false" title="Strike out options you have ruled out (key S, or right-click an option)">${ic("text-strikethrough")}<span class="lbl">Strike out</span></button>`;
+      $("[data-flag]", tools).onclick = (ev) => {
+        EX.run.flags[q.id] = !EX.run.flags[q.id]; saveExam();
+        ev.currentTarget.setAttribute("aria-pressed", String(EX.run.flags[q.id])); renderExamNav();
+      };
+      $("[data-strike]", tools).onclick = (ev) => { striking = !striking; ev.currentTarget.setAttribute("aria-pressed", String(striking)); el.classList.toggle("striking", striking); };
+      $(".card-h", el).append(tools);
+    }
     $(".qtext", el).textContent = q.question;
     $(".submit-row", el).remove(); $(".guess-row", el).remove();
     const picked = new Set(EX.run.answers[q.id] || []);
@@ -1202,15 +1264,20 @@
       const b = optionButton(o, String.fromCharCode(65 + i));
       b.setAttribute("aria-pressed", String(picked.has(o.l)));
       b.onclick = () => {
+        if (striking) return strike(o.l);
         if (q.multi) picked.has(o.l) ? picked.delete(o.l) : picked.add(o.l);
+        else if (real && picked.has(o.l)) picked.clear();   // exam conditions: a second click clears the answer
         else { picked.clear(); picked.add(o.l); }
+        if (struck.delete(o.l)) EX.run.struck[q.id] = [...struck];
         EX.run.answers[q.id] = [...picked].sort(); saveExam();
-        $$(".opt", el).forEach(x => x.setAttribute("aria-pressed", String(picked.has(x.dataset.l))));
+        paint();
         renderExamNav();
-        if (!q.multi && EX.cur < EX.run.questions.length - 1) setTimeout(() => { EX.cur++; renderExamNav(); renderExamQ(); }, 220);
+        if (!real && !q.multi && EX.cur < EX.run.questions.length - 1) setTimeout(() => { EX.cur++; renderExamNav(); renderExamQ(); }, 220);   // the real exam never moves on by itself
       };
+      if (real) b.oncontextmenu = (ev) => { ev.preventDefault(); strike(o.l); };
       opts.append(b);
     }
+    paint();
     box.append(el);
   }
   $("#exam-prev").onclick = () => { if (EX.cur > 0) { EX.cur--; renderExamNav(); renderExamQ(); } };
@@ -1218,6 +1285,7 @@
   let submitArmed = 0;
   const submitLabel = (s) => { $(".lbl", $("#exam-submit")).textContent = s; };   // keep the icon: textContent on the button wiped it
   $("#exam-submit").onclick = () => {
+    if (EX.run.real) { EX.review = !EX.review; renderExamNav(); renderExamQ(); window.scrollTo({ top: 0 }); return; }   // exam conditions: the review screen ends the exam
     const blank = EX.run.questions.length - EX.run.questions.filter(answered).length;
     if (!submitArmed && blank) { submitLabel(`Submit with ${blank} blank`); submitArmed = setTimeout(() => { submitArmed = 0; submitLabel("Submit exam"); }, 5000); return; }
     clearTimeout(submitArmed); submitArmed = 0; submitLabel("Submit exam");
@@ -1242,6 +1310,7 @@
       return;
     }
     localStorage.removeItem(EX.key());
+    EX.review = false;
     $("#exam-submit").disabled = false; submitLabel("Submit exam");
     Object.assign(res, { timedOut, when: new Date().toISOString() });
     saveLast(EX.last(), res);
@@ -1250,11 +1319,17 @@
   function showExamResult(res, timedOut) {
     $("#exam-setup").hidden = true; $("#exam-run").hidden = true; $("#exam-result").hidden = false;
     $("#res-score").textContent = res.score;
-    $("#res-verdict").textContent = `${res.passed ? "Pass" : "Below the pass mark"} at ${res.pass}. ${res.right} of ${res.n} ${res.tasks ? "tasks passed" : "right"} in ${res.minutes} min${timedOut ? ", time ran out" : ""}.`;
+    $("#exam-result").dataset.pass = res.passed ? "1" : "0";
+    // A full mock reports like the real score report: pass or fail, the scaled score, then the share right per domain
+    $("#res-verdict").textContent = res.real
+      ? `${res.passed ? "Pass" : "Fail"}. Scaled score ${res.score}, pass mark ${res.pass}. ${res.scored_right} of ${res.scored} scored questions right in ${res.minutes} min${timedOut ? ", time ran out" : ""}.`
+      : `${res.passed ? "Pass" : "Below the pass mark"} at ${res.pass}. ${res.right} of ${res.n} ${res.tasks ? "tasks passed" : "right"} in ${res.minutes} min${timedOut ? ", time ran out" : ""}.`;
+    $("#res-note").hidden = !res.real;
+    if (res.real) $("#res-note").textContent = `${res.n - res.scored} of the ${res.n} questions were unscored, as in the real exam, and the review below marks them. The score is an estimate: the real scaling is not published, so this is the share of scored questions right on the 1000 scale. The bars show the share right in each domain, as the real score report does.`;
     const box = $("#res-domains"); box.innerHTML = "";
     for (const d of res.domains) {
-      const row = document.createElement("div"); row.className = "bar-row";
-      row.innerHTML = `<span class="bn">${esc(d.name)}${d.weight ? ` <span class="muted small">${d.weight}%</span>` : ""}</span><span class="bv">${d.right}/${d.n}</span>
+      const row = document.createElement("div"); row.className = "bar-row"; row.dataset.p = "";
+      row.innerHTML = `<span class="bn">${esc(d.name)}${d.weight ? ` <span class="muted small">${d.weight}%</span>` : ""}</span><span class="bv">${res.real ? `${Math.round(100 * d.right / d.n)}%` : `${d.right}/${d.n}`}</span>
         <span class="bar"><i class="right" style="width:${100 * d.right / d.n}%"></i></span>`;
       box.append(row);
     }
@@ -1275,8 +1350,14 @@
           `<details style="margin-top:.6rem"><summary class="muted">Reference solution</summary><pre class="review-answer">${esc(r.explanation)}</pre></details>`);
         list.append(el); addTopic(el); continue;
       }
-      v.textContent = r.right ? `Correct, ${r.correct.join(",")}` : r.picked.length ? `Wrong, you picked ${r.picked.join(",")}, answer ${r.correct.join(",")}` : `Blank, answer ${r.correct.join(",")}`;
+      v.textContent = (r.right ? `Correct, ${r.correct.join(",")}` : r.picked.length ? `Wrong, you picked ${r.picked.join(",")}, answer ${r.correct.join(",")}` : `Blank, answer ${r.correct.join(",")}`) + (r.unscored ? ". Unscored question, it did not count" : "");
       $(".qtext", el).after(v);
+      const sc = r.scenario && res.scenarios?.[r.scenario];
+      if (sc) {
+        const d = document.createElement("details"); d.className = "scn-review";
+        d.innerHTML = `<summary>Scenario: ${esc(sc.title)}</summary>` + sc.text.split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join("");
+        $(".qtext", el).before(d);
+      }
       const opts = $(".options", el);
       for (const o of r.options) {
         const b = optionButton(o); b.disabled = true;
@@ -1284,6 +1365,7 @@
         opts.append(b);
       }
       const ex = document.createElement("div"); ex.className = "expl"; ex.textContent = r.explanation; el.append(ex);
+      if (r.scenario) { list.append(el); continue; }       // a form item is not in the question bank: no tutor, flag or decoder for it
       const a = document.createElement("div"); a.className = "actions";
       const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.innerHTML = `${ic("graduation-cap")}Explain more with a diagram`;
       b.onclick = () => { go("quiz"); setTimeout(() => act(`e|${r.id}|${r.picked.join(",")}`), 50); };
@@ -1291,7 +1373,7 @@
       el.append(a); addFlag(el, r.id, a);
       list.append(el); addTopic(el); addDecode(el, r.id, true);
     }
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
   $("#res-again").onclick = () => { EX.run = null; loadExam(); };
   // The coach's read of this mock (web.py /exam/debrief): headline, the domains to fix with their notes, the next step

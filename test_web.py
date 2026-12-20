@@ -730,5 +730,29 @@ assert [e["key"] for e in pc.get("/s/api/exams").json()] == ["sapc03"], pc.get("
 assert pc.get("/s/api/ccarp/summary").status_code == 404 and pc.get("/s/api/sapc03/summary").status_code == 200
 assert '<base href="/s/">' in pc.get("/s").text and '<base href="/s/">' in pc.get("/s/").text and pc.get("/s/static/app.js").status_code == 200
 assert len(pc.get("/api/exams").json()) > 1 and "<base" not in pc.get("/").text
+# real-format forms (study/forms/ccarp.json): scenario sets for the full mock, graded but never recorded, so they stay unseen
+_e = web.EXAMS["ccarp"]
+assert len(_e.forms) == 2 and len(_e.form_q) == 140 and not set(_e.form_q) & set(_e.mod.QUESTIONS)
+assert c.get("/api/exams").json()[0]["forms"] == 2
+_seen0 = dict(_e.mod.load_state()["ok"]), dict(_e.mod.load_state()["bad"])
+_f = c.post("/api/ccarp/exam/start", json={"form": True}).json()
+assert _f["n"] == 70 and _f["real"] and _f["scored"] == 60 and len(_f["scenarios"]) == 14 and _f["minutes"] == 120
+assert all(len({q["scenario"] for q in _f["questions"][i:i + 5]}) == 1 for i in range(0, 70, 5))        # five in a row share a scenario
+assert all(q["tag"] == "" and "correct" not in q and "explanation" not in q for q in _f["questions"])
+_dom = [_e.form_q[q["id"]]["domain"] for q in _f["questions"]]
+assert sum(d == "Integration" for d in _dom) == 15 and sum(d.startswith("Stakeholder") for d in _dom) == 5   # the blueprint shares
+_r = c.post("/api/ccarp/exam/submit", json={"answers": {q["id"]: sorted(_e.form_q[q["id"]]["answer"]) for q in _f["questions"]}, "minutes_used": 100}).json()
+assert _r["real"] and _r["score"] == 1000 and _r["passed"] and _r["scored"] == 60 and _r["scored_right"] == 60 and _r["form"] == _f["form"]
+assert sum(bool(x.get("unscored")) for x in _r["results"]) == 10 and all(x["scenario"] in _r["scenarios"] for x in _r["results"])
+_st = _e.mod.load_state()
+assert (_st["ok"], _st["bad"]) == _seen0 and _st["forms"][_f["form"]][1] == 1000                      # nothing recorded, the sitting is noted
+assert c.post("/api/ccarp/exam/start", json={"form": True}).json()["form"] != _f["form"]                # next time: the other form
+_r = c.post("/api/ccarp/exam/submit", json={"answers": {q["id"]: [] for q in _f["questions"]}, "minutes_used": 5}).json()
+assert _r["score"] == 100 and not _r["passed"]                                                          # the scale starts at 100
+_b = c.post("/api/ccarp/exam/start", json={}).json()                                                    # a full mock from the bank: exam conditions too
+assert _b["real"] and "scenarios" not in _b and not c.post("/api/ccarp/exam/start", json={"n": 10}).json()["real"]
+_r = c.post("/api/ccarp/exam/submit", json={"answers": {q["id"]: [] for q in _b["questions"]}, "minutes_used": 5}).json()
+assert _r["real"] and _r["scored"] == 60 and sum(bool(x.get("unscored")) for x in _r["results"]) == 10
+assert not c.post("/api/ccarp/exam/submit", json={"answers": {q["id"]: [] for q in _b["questions"][:10]}, "minutes_used": 5}).json()["real"]
 web.PATH_EXAMS.clear()
 print("ok: all web tests passed")

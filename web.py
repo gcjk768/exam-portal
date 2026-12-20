@@ -225,6 +225,17 @@ class Exam:
         self.mark_examlike()
         sj = ROOT / "study" / f"{key}.json"
         self.study = json.loads(sj.read_text(encoding="utf-8")) if sj.exists() else {}
+        # Real-format forms (study/forms/<key>.json): original scenario sets for the full mock. Kept out of bot.QUESTIONS on purpose,
+        # so the quiz, the Telegram bot and the spaced repetition never show them before the mock does.
+        fj = ROOT / "study" / "forms" / f"{key}.json"
+        self.forms: dict[str, list[dict]] = json.loads(fj.read_text(encoding="utf-8"))["forms"] if fj.exists() else {}
+        self.form_q: dict[str, dict] = {}                      # form question id -> the bot's question shape
+        for fid, scenarios in self.forms.items():
+            for sc in scenarios:
+                for q in sc["questions"]:
+                    letters = [chr(65 + i) for i in range(len(q["options"]))]
+                    self.form_q[q["id"]] = {**q, "options": "\n".join(f"{l}. {t}" for l, t in zip(letters, q["options"])), "letters": letters,
+                                            "answer": set(q["correct"]), "scenario": sc["id"], "form": fid}
         self.cards: dict[str, dict] = {}                       # flashcards by key (plan.card_key), see /card
         for d in self.study.get("domains", []):
             for cd in d.get("cards") or []:
@@ -1023,7 +1034,7 @@ async def debrief(exam: Exam, domains: list[dict], missed: list[str], public: bo
     doms = [d for d in domains if d.get("name") in known and isinstance(d.get("n"), (int, float)) and d["n"] > 0][:20]
     if not doms:
         raise HTTPException(400, "no domain results")
-    Q = exam.questions(public)
+    Q = {**exam.questions(public), **exam.form_q}
     miss = [Q[i] for i in dict.fromkeys(missed) if i in Q][:40]
     titles = {d["domain"]: [n["title"] for n in d.get("notes", [])][:15] for d in exam.study.get("domains", [])}
     score = weighted_score({d["name"]: [float(d.get("right", 0)), d["n"]] for d in doms}, weights)
@@ -1243,14 +1254,18 @@ async def self_mark(exam: Exam, qid: str, result: str, rec: Recorder) -> None:
 
 # ── Exam mode (timed, graded at the end, same state file) ────────────────────
 
-def exam_pick(exam: Exam, n: int, public: bool = False) -> list[dict]:
+def exam_pick(exam: Exam, n: int, public: bool = False, real: bool = False) -> list[dict]:
     """Unseen questions first (shuffled), then the rest, so a mock exam is mostly new material. Each domain gets its
-    blueprint share of the n questions (largest remainder on the bot's WEIGHTS), as the real exam draws them."""
+    blueprint share of the n questions (largest remainder on the bot's WEIGHTS), as the real exam draws them.
+    real (a full-length mock): the long questions come first in each group, because the real items are long."""
     state = exam.mod.load_state()
     Q = exam.pool(state, public) or exam.questions(public)
     seen = set(state["ok"]) | set(state["bad"])
     unseen, rest = [i for i in Q if i not in seen], [i for i in Q if i in seen]
     random.shuffle(unseen); random.shuffle(rest)
+    if real:
+        for group in (unseen, rest):
+            group.sort(key=lambda i: len(Q[i]["question"].split()) < LONG_WORDS)      # stable: long first, still shuffled inside
     order = unseen + rest
     weights = {d: w for d, w in (getattr(exam.mod, "WEIGHTS", None) or {}).items() if any(Q[i]["domain"] == d for i in Q)}
     if not weights:
@@ -1270,6 +1285,11 @@ def exam_pick(exam: Exam, n: int, public: bool = False) -> list[dict]:
     return [qview(Q[i]) for i in picked]
 
 
+# The real Claude exams: 60 of the 70 items count, 10 are unidentified pretest items (exam guides 1.0 / 1.1).
+SCORED = {"ccarp": 60, "ccaof": 60, "ccdvf": 60, "ccdvp": 60}
+LONG_WORDS = 40                                            # a question this long reads like a real exam item
+
+
 def weighted_score(by_dom: dict, weights: dict) -> int:
     """The 1000-scale score of a result sheet: domain accuracy weighted by the exam's domain weights."""
     w = {d: weights.get(d, 1) for d in by_dom}
@@ -1284,10 +1304,13 @@ async def exam_submit(exam: Exam, answers: dict[str, list[str]], minutes_used: f
     results, by_dom = [], {}
     paced = lb_paced(len(answers))
     weights = getattr(mod, "WEIGHTS", {})
+    form = None
     for qid, picked in answers.items():
-        q = Q.get(qid)
-        if not q or hidden(exam, qid, public):
+        fq = exam.form_q.get(qid)                              # a real-format form item: graded, never recorded (it must stay unseen for the next sitting)
+        q = fq or Q.get(qid)
+        if not q or (not fq and hidden(exam, qid, public)):
             continue
+        form = fq["form"] if fq else form
         if not q["letters"]:
             text = (picked[0] if picked else "").strip()
             if text:
@@ -1308,17 +1331,33 @@ async def exam_submit(exam: Exam, answers: dict[str, list[str]], minutes_used: f
         else:
             letters = set(picked) & set(q["letters"])
             right = letters == q["answer"]
-            record(exam, state, qid, right, {"exam": True}, paced=paced, board=bool(letters))
+            if not fq:
+                record(exam, state, qid, right, {"exam": True}, paced=paced, board=bool(letters))
             d = by_dom.setdefault(q["domain"], [0, 0]); d[1] += 1; d[0] += right
             results.append({"id": qid, "domain": q["domain"], "question": q["question"], "options": options_of(q),
                             "multi": len(q["answer"]) > 1, "task": False, "picked": sorted(letters), "correct": sorted(q["answer"]),
-                            "right": right, "explanation": q["explanation"]})
-    mod.save_state(state)
+                            "right": right, "explanation": q["explanation"], **({"scenario": fq["scenario"]} if fq else {})})
     n_right = sum(r["right"] for r in results)
     score = weighted_score(by_dom, weights)
-    mod.vault_log("🎯 **mock exam**", f"{n_right}/{len(results)} right, score {score}, {round(minutes_used)} min")
+    # A full-length mock of an exam with pretest items is scored like the real one: some items do not count and nobody is told
+    # which. The scaled-score formula is not published, so this is the plain share of the scored items on the 1000 scale
+    # (floor 100), which is a little stricter than a 100-to-1000 line.
+    real = exam.key in SCORED and len(results) >= exam.n_exam and not any(r["task"] for r in results)
+    scored = results
+    if real:
+        rng = random.Random(",".join(sorted(r["id"] for r in results)))
+        for r in rng.sample(results, len(results) - SCORED[exam.key]):
+            r["unscored"] = True
+        scored = [r for r in results if not r.get("unscored")]
+        score = max(100, round(1000 * sum(r["right"] for r in scored) / len(scored)))
+    if form:
+        state.setdefault("forms", {})[form] = [datetime.now(SGT).isoformat(timespec="minutes"), score]
+    mod.save_state(state)
+    mod.vault_log("🎯 **mock exam**", f"{n_right}/{len(results)} right, score {score}, {round(minutes_used)} min" + (f", form {form}" if form else ""))
     lb_mock(exam, results, minutes_used)
     return {"n": len(results), "right": n_right, "score": score, "pass": mod.PASS, "passed": score >= mod.PASS,
+            "real": real, "scored": len(scored), "scored_right": sum(r["right"] for r in scored), "form": form,
+            "scenarios": {sc["id"]: {"title": sc["title"], "text": sc["text"]} for sc in exam.forms.get(form, [])},
             "minutes": round(minutes_used, 1), "tasks": any(r["task"] for r in results),
             "domains": sorted(({"name": d, "right": round(r, 1), "n": n, "weight": weights.get(d)} for d, (r, n) in by_dom.items()),
                               key=lambda x: -(x["weight"] or 0)),
@@ -1462,6 +1501,7 @@ class Mode(BaseModel):
 
 class ExamStart(BaseModel):
     n: int | None = None
+    form: bool = False                                         # a real-format form (scenario sets) instead of a draw from the bank
 
 
 class ExamSubmit(BaseModel):
@@ -1488,7 +1528,7 @@ def api_exams(req: Request):
                     "mode": e.mode(st), "progress": e.progress(st) if e.has_tasks else None,
                     "total": c["total"], "seen": c["seen"], "right": c["right"], "pass": e.mod.PASS,
                     "exam_n": min(exam_size(e, st), len(e.pool(st, pub)) if e.has_tasks else c["total"]), "exam_minutes": e.minutes,
-                    "board": visible(e.key, "public")})
+                    "forms": len(e.forms), "scored": SCORED.get(e.key), "board": visible(e.key, "public")})
     return out
 
 
@@ -1829,9 +1869,18 @@ def api_exam_start(key: str, body: ExamStart, req: Request):
     pool = e.pool(st, pub) if e.has_tasks else e.questions(pub)
     mode_tasks = e.has_tasks and e.mode(st) == "tasks"
     n_exam = exam_size(e, st)
+    if body.form and e.forms:                                  # the form taken longest ago (never taken first), scenarios in a new order
+        taken = st.get("forms", {})
+        fid = min(e.forms, key=lambda f: (taken.get(f, [""])[0], random.random()))
+        scenarios = random.sample(e.forms[fid], len(e.forms[fid]))
+        qs = [{**qview(e.form_q[q["id"]]), "scenario": sc["id"]} for sc in scenarios for q in sc["questions"]]
+        return {"questions": qs, "scenarios": {sc["id"]: {"title": sc["title"], "text": sc["text"]} for sc in scenarios}, "form": fid,
+                "minutes": e.minutes, "n": len(qs), "pass": e.mod.PASS, "tasks": False, "real": True, "scored": SCORED.get(key)}
     n = max(1, min(body.n or n_exam, len(pool)))
+    real = n >= n_exam and not mode_tasks                      # full length: exam conditions on the page (no pause, flag for review, review screen)
     minutes = e.minutes if n >= n_exam else max(5, round(e.minutes * n / n_exam))   # same pace as the real exam
-    return {"questions": exam_pick(e, n, pub), "minutes": minutes, "n": n, "pass": e.mod.PASS, "tasks": mode_tasks}
+    return {"questions": exam_pick(e, n, pub, real), "minutes": minutes, "n": n, "pass": e.mod.PASS, "tasks": mode_tasks,
+            "real": real, "scored": SCORED.get(key) if real else None}
 
 
 @app.post("/api/{key}/exam/submit")
