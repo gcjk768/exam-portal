@@ -1244,13 +1244,30 @@ async def self_mark(exam: Exam, qid: str, result: str, rec: Recorder) -> None:
 # ── Exam mode (timed, graded at the end, same state file) ────────────────────
 
 def exam_pick(exam: Exam, n: int, public: bool = False) -> list[dict]:
-    """Unseen questions first (shuffled), then the rest, so a mock exam is mostly new material."""
+    """Unseen questions first (shuffled), then the rest, so a mock exam is mostly new material. Each domain gets its
+    blueprint share of the n questions (largest remainder on the bot's WEIGHTS), as the real exam draws them."""
     state = exam.mod.load_state()
     Q = exam.pool(state, public) or exam.questions(public)
     seen = set(state["ok"]) | set(state["bad"])
     unseen, rest = [i for i in Q if i not in seen], [i for i in Q if i in seen]
     random.shuffle(unseen); random.shuffle(rest)
-    return [qview(Q[i]) for i in (unseen + rest)[:n]]
+    order = unseen + rest
+    weights = {d: w for d, w in (getattr(exam.mod, "WEIGHTS", None) or {}).items() if any(Q[i]["domain"] == d for i in Q)}
+    if not weights:
+        return [qview(Q[i]) for i in order[:n]]
+    exact = {d: n * w / sum(weights.values()) for d, w in weights.items()}
+    quota = {d: int(x) for d, x in exact.items()}
+    for d in sorted(exact, key=lambda d: exact[d] - quota[d], reverse=True)[:n - sum(quota.values())]:
+        quota[d] += 1
+    picked = []
+    for i in order:
+        if quota.get(Q[i]["domain"], 0) > 0:
+            quota[Q[i]["domain"]] -= 1
+            picked.append(i)
+    chosen = set(picked)
+    picked += [i for i in order if i not in chosen][:n - len(picked)]      # a domain with too few questions: fill from the rest
+    random.shuffle(picked)
+    return [qview(Q[i]) for i in picked]
 
 
 def weighted_score(by_dom: dict, weights: dict) -> int:

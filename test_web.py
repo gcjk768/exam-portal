@@ -416,6 +416,13 @@ assert c.post("/api/ccarp/card", json={"key": "c:nope", "ok": True}).status_code
 assert cd["key"] in c.get("/api/ccarp/plan").json()["cards"]["seen"]
 events(c.post("/api/ccarp/act", json={"data": "reset"}))
 
+# a full mock draws each domain's blueprint share (CCAR-P guide 1.1: Integration 21% of 70 = 15, Stakeholder 7% = 5)
+_mock = c.post("/api/ccarp/exam/start", json={}).json()["questions"]
+_dom = {x["id"]: web.EXAMS["ccarp"].mod.QUESTIONS[x["id"]]["domain"] for x in _mock}
+assert len(_mock) == 70 and len(_dom) == 70, len(_mock)
+assert sum(d == "Integration" for d in _dom.values()) == 15, _dom
+assert sum(d == "Stakeholder Communication and Lifecycle Management" for d in _dom.values()) == 5, _dom
+
 # study JSON + vault line
 study = c.get("/api/ccarp/study").json()
 assert study["reading"]["domains"][0]["links"][0]["url"].startswith("http") and study["reading"]["start"]
