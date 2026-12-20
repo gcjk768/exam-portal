@@ -65,7 +65,7 @@ META = {"ccarp": ("CCAR-P", "Claude Certified Architect Professional", 70, 120),
         "aipc01": ("AIP-C01", "AWS Generative AI Developer Professional", 75, 180),
         "cka": ("CKA", "Certified Kubernetes Administrator", 17, 120),   # ~17 hands-on tasks in 120 min
         "gitlabci": ("GitLab CI/CD", "GitLab Certified CI/CD Associate", 50, 75),
-        "tfassoc": ("Terraform", "HashiCorp Terraform Associate (003)", 57, 60),
+        "tfassoc": ("Terraform", "HashiCorp Terraform Associate (004)", 57, 60),
         "saac03": ("SAA-C03", "AWS Solutions Architect Associate", 65, 130),
         "rtt": ("RTT", "Singapore Riding Theory Test (Class 2B)", 50, 50)}
 
@@ -1286,7 +1286,8 @@ def exam_pick(exam: Exam, n: int, public: bool = False, real: bool = False) -> l
 
 
 # The real Claude exams: 60 of the 70 items count, 10 are unidentified pretest items (exam guides 1.0 / 1.1).
-SCORED = {"ccarp": 60, "ccaof": 60, "ccdvf": 60, "ccdvp": 60}
+# The AWS professional exams: 65 of the 75 count, 10 are unscored (SAP-C03 and AIP-C01 exam guides).
+SCORED = {"ccarp": 60, "ccaof": 60, "ccdvf": 60, "ccdvp": 60, "sapc03": 65, "aipc01": 65}
 LONG_WORDS = 40                                            # a question this long reads like a real exam item
 
 

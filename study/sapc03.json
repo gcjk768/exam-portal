@@ -341,6 +341,14 @@
     {
      "q": "What do you enable on Transit Gateway so a stateful firewall keeps a flow in the same AZ?",
      "a": "Appliance mode, for stateful firewalls."
+    },
+    {
+     "q": "How does an IPv6-only subnet reach an IPv4-only service, and how does it get outbound-only IPv6 internet access?",
+     "a": "Enable DNS64 on the subnet and route 64:ff9b::/96 to a NAT gateway, which does NAT64. For outbound-only IPv6, route ::/0 to an egress-only internet gateway."
+    },
+    {
+     "q": "Which EKS option keeps the control plane in AWS with your own servers as nodes, and which one runs fully air-gapped?",
+     "a": "EKS Hybrid Nodes: AWS hosts the control plane and needs a network link to the Region. EKS Anywhere is customer-managed and is the option for isolated or air-gapped sites."
     }
    ]
   },
@@ -630,6 +638,14 @@
     {
      "q": "Which CloudTrail field confirms a KMS call used hybrid post-quantum TLS, and what example value shows it?",
      "a": "`tlsDetails.keyExchange`, for example `X25519MLKEM768`."
+    },
+    {
+     "q": "How does IAM Roles Anywhere give an on-premises server AWS credentials, and how is one certificate revoked?",
+     "a": "The server presents an X.509 certificate from a CA registered as a trust anchor and gets temporary role credentials. Revoke by importing the CA's CRL; OCSP is not used."
+    },
+    {
+     "q": "Why is EKS Pod Identity simpler than IRSA across many clusters, and where can it not be used?",
+     "a": "It needs no OIDC provider and the role trusts pods.eks.amazonaws.com once, so it is reused across clusters. It works only on Linux EC2 nodes, not on Fargate or Windows nodes."
     }
    ]
   },
@@ -881,6 +897,14 @@
     {
      "q": "Where should you place NAT gateways to limit data transfer cost for high-traffic instances?",
      "a": "In the same AZ as the high-traffic instances."
+    },
+    {
+     "q": "How does a global cross-Region inference profile in Bedrock compare with a geographic one on price and data location?",
+     "a": "Global is about 10% cheaper per token and can process anywhere in commercial Regions; geographic keeps processing inside one geography. Neither adds a routing charge."
+    },
+    {
+     "q": "What does the CloudWatch Logs Infrequent Access class keep and what does it drop compared with Standard?",
+     "a": "Now named Essentials. It keeps Logs Insights queries at a lower ingestion price, but has no metric filters, subscription filters or Live Tail. The class is fixed at creation."
     }
    ]
   },
@@ -1185,6 +1209,14 @@
     {
      "q": "Which migration strategy is fastest with least change, and which gives a managed database with little code change?",
      "a": "Rehost is fastest with least change; replatform gives a managed database, such as SQL Server to Amazon RDS."
+    },
+    {
+     "q": "What makes an AWS Backup logically air-gapped vault stronger against ransomware than a vault with Vault Lock?",
+     "a": "It is locked in compliance mode by default, can use an AWS owned key, and is shared through AWS RAM or multi-party approval so another account restores directly from it."
+    },
+    {
+     "q": "What is AWS Transform MGN, and how does it relate to AWS Transform?",
+     "a": "It is the new name of AWS Application Migration Service, the block-level replication service for rehosting. AWS Transform agents automate discovery, wave planning and network conversion on top of it."
     }
    ]
   },
@@ -1461,6 +1493,14 @@
     {
      "q": "What do Systems Manager rate controls set for bulk changes?",
      "a": "Concurrency and error thresholds, so bulk changes are safe."
+    },
+    {
+     "q": "What does Container Insights with enhanced observability add for EKS, and how is it turned on?",
+     "a": "Pod and container level metrics plus control plane metrics, billed per observation. Install the Amazon CloudWatch Observability EKS add-on."
+    },
+    {
+     "q": "Which two settings make a Systems Manager Automation roll out gradually and stop itself on failures?",
+     "a": "The rate controls: concurrency limits how many targets run at once, and the error threshold stops sending the automation to new targets once that many fail."
     }
    ]
   }
