@@ -56,9 +56,9 @@ AUDIENCE: ContextVar[str] = ContextVar("audience", default="private")   # which 
 OWNER_KEY = os.environ.get("TD_UNLOCK_KEY", "")   # open /?td=<key> once on a browser: the public link then treats it as the owner (Claude, reset, paid bank, own progress); empty = off
 PUBLIC_HIDDEN = {x.strip() for x in os.environ.get("PUBLIC_HIDDEN_SOURCES", "Tutorials Dojo").split(",") if x.strip()}   # paid question sources: shown on LAN/tailnet only, never on the public Funnel link
 # key (= the bot's logger name) -> short, full name, real exam length, real exam minutes
-META = {"ccarp": ("CCAR-P", "Claude Certified Architect Professional", 63, 120),
-        "ccaof": ("CCAO-F", "Claude Certified Associate - Foundations", 60, 120),
-        "ccdvf": ("CCDV-F", "Claude Certified Developer - Foundations", 53, 120),
+META = {"ccarp": ("CCAR-P", "Claude Certified Architect Professional", 70, 120),   # guide 1.1 since 2026-12-07: 70 items, 60 scored (also CCAO-F, CCDV-F)
+        "ccaof": ("CCAO-F", "Claude Certified Associate - Foundations", 70, 120),
+        "ccdvf": ("CCDV-F", "Claude Certified Developer - Foundations", 70, 120),
         "ccarf": ("CCAR-F", "Claude Certified Architect - Foundations", 60, 120),
         "ccdvp": ("CCDV-P", "Claude Certified Developer - Professional", 70, 120),   # opened 2026-11-17; 60 of the 70 items are scored
         "sapc03": ("SAP-C03", "AWS Solutions Architect Professional", 75, 180),

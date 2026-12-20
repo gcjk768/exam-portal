@@ -663,7 +663,7 @@ html[data-theme="dark"] .theme-toggle .ph-moon, html[data-theme="light"] .theme-
 /* ===================================================================================================================
    REVAMP 3 (2026-10-25): a new design language for every view, replacing the earlier pill-bar look.
    Paper-and-ink editorial: left rail (bottom dock on phones), serif display + grotesque body + mono labels,
-   hard-edged surfaces with offset shadows, bento / asymmetric skeletons per view.
+   hard-edged surfaces with offset shadows, bento / asymmetric skeletons per view, curtain wipe between views.
    Per-exam accent (html[data-exam]) and both themes (html[data-theme]) keep working; later rules win on purpose.
    =================================================================================================================== */
 :root { --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif; --font-body: "Hanken Grotesk", system-ui, sans-serif; --font-mono: "DM Mono", ui-monospace, Menlo, monospace;
@@ -1066,7 +1066,7 @@ kbd { border-radius: 0; border: 1.5px solid var(--edge); border-bottom-width: 3p
 .bar-row .bar { height: 22px; border-radius: 0; border: 1.5px solid var(--edge); background: var(--surface); }
 .bar-row .bar .right { background: var(--accent); border-right: 1.5px solid var(--edge-acc); }
 .bar-row .bar .seen { background: repeating-linear-gradient(45deg, var(--accent) 0 3px, transparent 3px 7px); }
-.bar-row .bar i, .domain .bar i { animation: grow 1s var(--ease) backwards; animation-delay: calc(var(--n, 0) * 70ms + .25s); }
+.bar-row .bar i, .domain .bar i { animation: grow 1s var(--ease) backwards; animation-delay: calc(var(--base, 0s) + var(--n, 0) * 70ms + .25s); }
 .danger { margin-top: 4rem; padding: 1.5rem 1.6rem 1.8rem; border: 1.5px solid var(--bad); border-top: 1.5px solid var(--bad); background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--bad) 7%, transparent) 0 10px, transparent 10px 20px), var(--surface); box-shadow: 5px 5px 0 color-mix(in oklab, var(--bad) 50%, transparent); }
 .danger > h3 { margin-top: 0; color: var(--bad); } .danger > h3::after { background: var(--bad); }
 
@@ -1087,6 +1087,7 @@ kbd { border-radius: 0; border: 1.5px solid var(--edge); border-bottom-width: 3p
 .board tbody tr:nth-child(-n+3) td { padding-block: 1.25rem; }
 .board tbody tr:nth-child(1) td:first-child { color: var(--accent-text); font-size: 3.2rem; }
 .board tbody tr:nth-child(2) td:first-child, .board tbody tr:nth-child(3) td:first-child { font-size: 2.7rem; }
+.board tbody tr { animation: row-in .65s var(--ease) backwards; animation-delay: calc(var(--base, 0s) + var(--n, 0) * 60ms + .1s); }
 .board tbody tr:hover td { background: color-mix(in oklab, var(--accent) 12%, transparent); }
 .board tr.me td { background: var(--accent); color: var(--accent-ink); font-weight: 700; border-bottom-color: var(--edge-acc); }
 .board tr.me td:first-child { color: var(--accent-ink); box-shadow: inset 10px 0 0 var(--accent-ink); padding-left: 1.7rem; }
@@ -1134,20 +1135,24 @@ kbd { border-radius: 0; border: 1.5px solid var(--edge); border-bottom-width: 3p
 @media (min-width: 1000px) { body { padding-left: var(--rail); } }
 
 /* ---------- Motion ---------- */
-/* blocks marked data-p rise in with the scroll instead (static/motion.css); :where keeps this rule's weight */
-.view:not([hidden]) > :where(:not([data-p])) { animation: rise .75s var(--ease) backwards; animation-delay: .04s; }
-.view:not([hidden]) > :nth-child(2) { animation-delay: .1s; } .view:not([hidden]) > :nth-child(3) { animation-delay: .16s; }
-.view:not([hidden]) > :nth-child(4) { animation-delay: .22s; } .view:not([hidden]) > :nth-child(5) { animation-delay: .28s; }
-.view:not([hidden]) > :nth-child(n+6) { animation-delay: .34s; }
+#route-bar { position: fixed; z-index: 60; top: 0; bottom: 0; left: var(--rail); right: 0; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+#route-bar.go { animation: curtain .72s cubic-bezier(.7, 0, .2, 1) both; }
+html.navd { --base: .32s; }
+.view:not([hidden]) > * { animation: rise .75s var(--ease) backwards; animation-delay: calc(var(--base, 0s) + .04s); }
+.view:not([hidden]) > :nth-child(2) { animation-delay: calc(var(--base, 0s) + .1s); } .view:not([hidden]) > :nth-child(3) { animation-delay: calc(var(--base, 0s) + .16s); }
+.view:not([hidden]) > :nth-child(4) { animation-delay: calc(var(--base, 0s) + .22s); } .view:not([hidden]) > :nth-child(5) { animation-delay: calc(var(--base, 0s) + .28s); }
+.view:not([hidden]) > :nth-child(n+6) { animation-delay: calc(var(--base, 0s) + .34s); }
 .view:not([hidden]) > .feed, .view:not([hidden]) > .hero, .view:not([hidden]) > .working { animation: none; }
-.hero-text > * { animation-delay: .05s; }
-.hero-text > :nth-child(3) { animation-delay: .35s; } .hero-text > :nth-child(4) { animation-delay: .42s; } .hero-text > :nth-child(5) { animation-delay: .5s; }
-:is(#exam-sizes, #cram-body, #res-list) > * { animation: rise .7s var(--ease) backwards; animation-delay: calc(.12s + var(--n, 0) * 65ms); }
-.domains > .domain .bar i { animation-delay: calc(.3s + var(--n, 0) * 65ms); }
+.hero-text > * { animation-delay: calc(var(--base, 0s) + .05s); }
+.hero-text > :nth-child(3) { animation-delay: calc(var(--base, 0s) + .35s); } .hero-text > :nth-child(4) { animation-delay: calc(var(--base, 0s) + .42s); } .hero-text > :nth-child(5) { animation-delay: calc(var(--base, 0s) + .5s); }
+:is(#study-start, #study-domains, #study-playbook, #exam-sizes, #pick-grid, #cram-body, #res-list, #stats-bars, #res-domains) > * { animation: rise .7s var(--ease) backwards; animation-delay: calc(var(--base, 0s) + .12s + var(--n, 0) * 65ms); }
+.domains > .domain .bar i { animation-delay: calc(var(--base, 0s) + .3s + var(--n, 0) * 65ms); }
 .exam-bar, .quiz-bar { animation: rise .6s var(--ease) backwards; }
 .card { animation: rise .6s var(--ease) backwards; }
 .card.card-ok:not(.card-q), .card.card-bad:not(.card-q) { animation: verdict-in .65s var(--ease) backwards; }
+@keyframes curtain { 0% { transform: scaleX(0); transform-origin: 0 50%; } 50% { transform: scaleX(1); transform-origin: 0 50%; } 50.01% { transform: scaleX(1); transform-origin: 100% 50%; } 100% { transform: scaleX(0); transform-origin: 100% 50%; } }
 @keyframes verdict-in { 0% { opacity: 0; transform: translate3d(-48px, 0, 0); } 60% { opacity: 1; transform: translate3d(8px, 0, 0); } 100% { transform: none; } }
+@keyframes row-in { from { opacity: 0; transform: translate3d(-36px, 0, 0); } to { opacity: 1; transform: none; } }
 @keyframes grow { from { transform: scaleX(0); } }
 @keyframes pop { 0% { transform: scale(.4); } 55% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(5px); } 30%, 50%, 70% { transform: translateX(-9px); } 40%, 60% { transform: translateX(9px); } }
@@ -1183,6 +1188,7 @@ kbd { border-radius: 0; border: 1.5px solid var(--edge); border-bottom-width: 3p
   .views .theme-toggle { margin: 0; width: 3.1rem; height: auto; min-height: 3.4rem; padding: 0; align-self: stretch; justify-self: stretch; grid-template-columns: auto; place-items: center; background: transparent; color: var(--bg); border: 0; box-shadow: none; order: 0; }
   .views .theme-toggle::after { display: none; }
   .views .theme-toggle:hover, .views .theme-toggle:active { transform: none; box-shadow: none; }
+  #route-bar { left: 0; }
   .exam-bar { top: 0; }
   .feed-actions { bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
 }
@@ -1251,11 +1257,12 @@ kbd { border-radius: 0; border: 1.5px solid var(--edge); border-bottom-width: 3p
 
 /* ---------- Reduced motion and print ---------- */
 @media (prefers-reduced-motion: reduce) {
+  #route-bar { display: none; }
   .btn:hover, .door:hover, .size:hover, .opt:hover:not(:disabled), .pick-card:hover, .links li a:hover, .tile:hover, .views a:hover, .theme-toggle:hover { transform: none; }
   .tile-bar b, .meter-fill, .deck::before, .exam-bar::after, .quiz-bar::after { transition: none; }
 }
 @media print {
-  .view::before, .view::after { display: none !important; }
+  #route-bar, .view::before, .view::after { display: none !important; }
   body { padding-left: 0 !important; padding-bottom: 0 !important; }
 }
 /* mock board: the verdict wraps; on phones each mock is a small card (rank | name, score | exam, result | verdict), no sideways scroll */
@@ -1274,13 +1281,3 @@ kbd { border-radius: 0; border: 1.5px solid var(--edge); border-bottom-width: 3p
   #board-mock tr.me { background: var(--accent); box-shadow: inset 8px 0 0 var(--accent-ink); }   /* your rows: one block, not a patch per cell */
   #board-mock tr.me td, #board-mock tr.me:hover td { background: transparent; box-shadow: none; padding-left: 0; color: var(--accent-ink); }
 }
-
-/* motion kit (static/motion.css, linked after this file): it names the first header mk-nav so the bar stays still on a view change.
-   Below 1000px the header is a plain static block and the section links are the fixed dock; a view-transition-name makes the header
-   a stacking context, which put the dock (z-index 40) under the page. So here the dock carries the name and the header does not. */
-@media (max-width: 999px) {
-  body > header.top:first-child { view-transition-name: none; }
-  .top .views { view-transition-name: mk-nav; }
-}
-/* an open study domain is many screens tall: it must never sit half faded, so only closed ones take the kit's scroll reveal */
-.domain[open] { animation: none; }

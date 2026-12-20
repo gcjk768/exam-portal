@@ -20,18 +20,19 @@ PROJ = ROOT.parent
 TPL = PROJ / "CCAR-P"
 
 EXAMS = {
-    "ccaof": dict(folder="CCAO-F", short="CCAO-F", name="Claude Certified Associate - Foundations", n=60, minutes=120, pass_=720,
+    # ccaof, ccdvf: exam guide 1.1, in force since 2026-12-07 (70 items, 60 scored; CCAO-F went from seven domains to six)
+    "ccaof": dict(folder="CCAO-F", short="CCAO-F", name="Claude Certified Associate - Foundations", n=70, minutes=120, pass_=720,
                   bank=376, accent="#86c17a", slug="associate-foundations",
-                  weights={"Output Evaluation and Validation": 21, "Workflow Integration and Solution Design": 16,
-                           "Governance, Risk, and Responsible Use": 15, "Prompting and Task Execution": 14, "Product and Model Selection": 12,
-                           "Configuration and Knowledge Management": 12, "Troubleshooting and Optimization": 10},
-                  arch={"Workflow Integration and Solution Design"}),
-    "ccdvf": dict(folder="CCDV-F", short="CCDV-F", name="Claude Certified Developer - Foundations", n=53, minutes=120, pass_=720,
+                  weights={"Output Evaluation and Quality Control": 20, "Workflow Design and Integration": 18,
+                           "Responsible Use, Data Protection, and Governance": 17, "Task Definition and Prompting": 15,
+                           "Capability, Model, and Context Selection": 15, "Configuration and Knowledge Management": 15},
+                  arch={"Workflow Design and Integration"}),
+    "ccdvf": dict(folder="CCDV-F", short="CCDV-F", name="Claude Certified Developer - Foundations", n=70, minutes=120, pass_=720,
                   bank=731, accent="#e58ab4", slug="developer-foundations",
-                  weights={"Applications and Integration": 33.1, "Model Selection and Optimization": 16.8, "Agents and Workflows": 14.7,
-                           "Prompt and Context Engineering": 11, "Tools and MCPs": 10.6, "Security and Safety": 8.1, "Claude Code": 3.1,
-                           "Eval, Testing, and Debugging": 2.6},
-                  arch={"Applications and Integration", "Agents and Workflows", "Tools and MCPs"}),
+                  weights={"Applications and Integration": 20, "Agents and Workflows": 17, "Prompt and Context Engineering": 15,
+                           "Model Selection and Optimization": 12, "Eval, Testing, and Debugging": 10, "Tools and MCP": 10,
+                           "Claude Code": 8, "Security and Safety": 8},
+                  arch={"Applications and Integration", "Agents and Workflows", "Tools and MCP"}),
     "ccarf": dict(folder="CCAR-F", short="CCAR-F", name="Claude Certified Architect - Foundations", n=60, minutes=120, pass_=720,
                   bank=516, accent="#8fcfe6", slug="architect-foundations",
                   weights={"Agentic Architecture & Orchestration": 27, "Claude Code Configuration & Workflows": 20,
@@ -48,12 +49,12 @@ EXAMS = {
                   arch={"Advanced Agent Architecture and Orchestration", "Production Integration, Reliability, and Knowledge Grounding"}),
 }
 
-WEIGHTS_OLD = '''WEIGHTS = {"Integration": 19, "Solution Design & Architecture": 17, "Evaluation, Testing & Optimization": 16,
-           "Governance, Safety & Risk Management": 14, "Stakeholder Communication & Lifecycle Management": 14,
-           "Claude Models, Prompting & Context Engineering": 13, "Developer Productivity & Operational Enablement": 7}'''
-COACH_OLD = '''COACH = """You are an exam coach for Claude Certified Architect - Professional (CCAR-P: 63 questions, 120 min,
-pass 720/1000, domain weights Integration 19%, Solution Design 17%, Evaluation 16%, Governance 14%,
-Stakeholder 14%, Models & Prompting 13%, Developer Productivity 7%). Given the student's practice'''
+WEIGHTS_OLD = '''WEIGHTS = {"Integration": 21, "Solution Design and Architecture": 18, "Evaluation, Testing, and Optimization": 17,
+           "Governance, Safety, and Risk Management": 16, "Claude Models, Prompting, and Context Engineering": 13,
+           "Developer Productivity and Operational Enablement": 8, "Stakeholder Communication and Lifecycle Management": 7}'''
+COACH_OLD = '''COACH = """You are an exam coach for Claude Certified Architect - Professional (CCAR-P: 70 questions, 120 min,
+pass 720/1000, domain weights Integration 21%, Solution Design 18%, Evaluation 17%, Governance 16%,
+Models and Prompting 13%, Developer Productivity 8%, Stakeholder 7%). Given the student's practice'''
 
 SCRAPE = '''#!/usr/bin/env python3
 """Build and refresh data/questions.csv for {short} from the claudearchitects.org mock exam page: community-written
@@ -260,7 +261,7 @@ def gen_bot(key: str, e: dict) -> str:
         (COACH_OLD, coach_new),
         ("You are a tutor for the Claude Certified Architect - Professional (CCAR-P) exam.",
          f"You are a tutor for the {e['name']} ({e['short']}) exam."),
-        ('ARCH_DOMAINS = {"Solution Design & Architecture", "Integration"}',
+        ('ARCH_DOMAINS = {"Solution Design and Architecture", "Integration"}',
          "ARCH_DOMAINS = {" + ", ".join(json.dumps(d) for d in sorted(e["arch"])) + "}"),
         ('ACCENT = "#d48a63"', f'ACCENT = "{e["accent"]}"'),
     ]

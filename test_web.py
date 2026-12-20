@@ -499,9 +499,9 @@ for k in web.EXAMS:
     assert s["gap"] == max(0, s["pass"] - s["score"]) and all(x["acc"] >= .75 for x in s["strong"]) and all(x["acc"] < .72 for x in s["weak"]), (k, s)
     assert s["gap"] == 0 or s["score"] + sum(x["points"] for x in s["steps"]) >= s["pass"] - len(s["steps"]), (k, s)   # the listed steps reach the pass mark (rounding)
 fake = {"ok": {}, "bad": {}, "log": [{"t": "2026-10-26T10:00", "id": i, "ok": n < 4, "first": True}
-        for d in ("Integration", "Solution Design & Architecture") for n, i in enumerate([q for q, v in mod.QUESTIONS.items() if v["domain"] == d][:5])]}
+        for d in ("Integration", "Solution Design and Architecture") for n, i in enumerate([q for q, v in mod.QUESTIONS.items() if v["domain"] == d][:5])]}
 s = web.summary(web.EXAMS["ccarp"], fake)                                  # 80% on both: strong, never weak; the untried heavy domains lead the steps
-assert [x["domain"] for x in s["strong"]] == ["Solution Design & Architecture", "Integration"] or len(s["strong"]) == 2, s
+assert [x["domain"] for x in s["strong"]] == ["Solution Design and Architecture", "Integration"] or len(s["strong"]) == 2, s
 assert not s["weak"] and s["steps"][0]["acc"] is None and s["steps"][0]["weight"] >= s["steps"][-1]["weight"], s
 assert c.get("/api/ccarp/summary", headers=pub).status_code == 404                           # shared link: no personal numbers
 

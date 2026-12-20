@@ -1,6 +1,6 @@
 {
  "exam": "Claude Certified Architect - Foundations (CCAR-F)",
- "intro": "60 questions · 120 min · pass 720/1000 (assumed) · USD 125 · Pearson VUE. Every question is a production scenario that asks for an architectural call, not a definition: read each domain's summary and traps, watch the video, then drill the notes and flashcards in weight order.",
+ "intro": "Exam guide version 1.2 (December 2026): 60 questions in 120 minutes, pass 720/1000, USD 125 at Pearson. Every item is now a scenario-based multiple-choice question; the multiple-response format of earlier versions is gone. Each sitting draws 4 scenarios from a bank of 6, so every question is a production scenario that asks for an architectural call, not a definition: read each domain's summary and traps, watch the video, then drill the notes and flashcards in weight order.",
  "start": [
   {
    "title": "Free mock exams (516 questions)",
@@ -343,7 +343,8 @@
       "`--max-turns N` exits with an error at the turn limit; `--max-budget-usd X` stops at the estimated spend, subagent spend included.",
       "`--bare` skips discovery of hooks, skills, subagents, plugins, MCP servers, auto memory and CLAUDE.md; it needs `ANTHROPIC_API_KEY`, never OAuth.",
       "`--permission-mode dontAsk` denies anything that would prompt; `--allowedTools` entries and `permissions.allow` rules still run; `auto` uses a classifier.",
-      "`--allowedTools` uses rule syntax such as `Bash(git diff *)` with the space before `*`; `--permission-prompts none` suits unattended jobs."
+      "`--allowedTools` uses rule syntax such as `Bash(git diff *)` with the space before `*`; `--permission-prompts none` suits unattended jobs.",
+      "Both caps work in print mode only, and there is no turn limit by default. The budget is checked against a client-side cost estimate and spend can pass the cap, so leave headroom."
      ],
      "tip": "A review that runs 25 minutes and costs 15 dollars wants `--max-turns` plus `--max-budget-usd` on the `claude -p` call. Job timeouts, smaller models and `dontAsk` do not cap iterations or spend.",
      "diagram": "flowchart LR\n  A[claude -p prompt] --> B[bare mode: no discovery]\n  B --> C[allowedTools or permission mode]\n  C --> D[max-turns and max-budget-usd]\n  D --> E[output json and exit code]",
@@ -367,7 +368,8 @@
       "`--bare` plus `--append-system-prompt-file ./CLAUDE.md` loads root standards while skipping cascading discovery in a monorepo.",
       "`--output-format json` returns a `result` field, session id and `total_cost_usd`; `--json-schema` adds a `structured_output` field validated against your schema.",
       "Check that `structured_output` is present before using it; a declined request has no such field.",
-      "Pipe the diff in with `git diff | claude -p` so the reviewer needs no Bash permission; list only `Read`, `Grep`, `Glob` when it should not edit."
+      "Pipe the diff in with `git diff | claude -p` so the reviewer needs no Bash permission; list only `Read`, `Grep`, `Glob` when it should not edit.",
+      "`--system-prompt-file` and `--append-system-prompt-file` load the text from a file. A replace flag and an append flag can be combined: your own prompt first, extra rules added on the end."
      ],
      "tip": "If the reviewer only sees the diff and never explores the repo, the custom prompt replaced the default; switch to appending. If startup is slow from discovery, add `--bare` and append the standards file.",
      "diagram": "flowchart LR\n  A[Diff piped in] --> B[append system prompt file standards]\n  B --> C[Read-only tool allowlist]\n  C --> D[output json with json schema]\n  D --> E[structured_output parsed by CI]",
@@ -375,6 +377,26 @@
      "source": {
       "title": "CLI reference",
       "url": "https://code.claude.com/docs/en/cli-reference"
+     }
+    },
+    {
+     "objective": "Design Claude Code review configurations that load the correct project standards, restrict unnecessary tool access, and produce structured output suitable for automated downstream processing.",
+     "title": "REVIEW.md: instructions for code review only",
+     "gist": "REVIEW.md at the repository root tunes what automated code review flags and skips, while CLAUDE.md stays the place for project-wide rules.",
+     "points": [
+      "`REVIEW.md` holds instructions for reviews alone: what to flag, at what severity and what to skip. `CLAUDE.md` is read for every task, reviews included, and a change that breaks one of its rules can be flagged.",
+      "Typical tuning: redefine what counts as Important, cap the number of Nit comments, skip generated files, lockfiles and anything CI already enforces, add always-check rules, and require `file:line` evidence.",
+      "It is read from the pull request's base branch or the default branch, never from the pull request's own changes, so merge the REVIEW.md change first.",
+      "Keep it on a protected default branch. Only then does the review honor lowered severity, exclusions and Nit caps from the root file, and apply `@file` includes and subdirectory REVIEW.md files.",
+      "It changes what a review finds and reports, not the format of the review. The local `/code-review` command follows the root REVIEW.md too.",
+      "Keep REVIEW.md to instructions that change review behavior and leave general project context in CLAUDE.md."
+     ],
+     "tip": "'Too many nit comments' or 'comments on generated files' means tune REVIEW.md. 'A pull request edits REVIEW.md to silence the reviewer' does not work, because the file is read from the base branch.",
+     "diagram": "flowchart LR\n  A[REVIEW.md on protected default branch] --> B[Code Review reads it with CLAUDE.md]\n  B --> C{Finding matches a skip rule?}\n  C -->|Yes| D[Not reported]\n  C -->|No| E[Reported at the severity you defined]",
+     "video": null,
+     "source": {
+      "title": "Customize Code Review",
+      "url": "https://code.claude.com/docs/en/code-review-customize"
      }
     },
     {
@@ -421,6 +443,26 @@
      }
     },
     {
+     "objective": "Select the correct Claude Code configuration mechanism — CLAUDE.md, .claude/rules/ with glob patterns, Skills, hooks, or settings permissions — based on guidance type and when it should apply.",
+     "title": "Preference, prohibition or must-run: pick the enforcer",
+     "gist": "A preference is guidance in CLAUDE.md, a prohibition is a permission rule in a settings file, and an action that must run every time is a hook.",
+     "points": [
+      "Preference (style, conventions, how the team likes things done): CLAUDE.md. Claude reads it as context and usually follows it, but it is not enforced configuration.",
+      "Prohibition (never read `.env`, never run `git push`): a `permissions.deny` rule in a settings file. The client enforces settings rules whatever Claude decides to do.",
+      "Rules are evaluated deny, then ask, then allow. A deny rule blocks in every permission mode, including `bypassPermissions`, and an allow rule cannot carve an exception out of it.",
+      "Action that must run every time (format after each edit, log each command): a hook. Claude Code runs hooks at fixed points in its lifecycle, so a `PostToolUse` hook on `Edit|Write` runs after every file edit.",
+      "A `PreToolUse` hook can also block a call (exit code 2), but it cannot override permission rules: a matching deny rule still blocks when the hook returns allow.",
+      "Scope decides who is bound: a committed `.claude/settings.json` covers the team, and managed settings cover the organization and cannot be overridden locally."
+     ],
+     "tip": "Read the wording. 'Prefer', 'usually' or 'style' means CLAUDE.md. 'Never' or 'must not be able to' means a deny rule. 'Always run' or 'after every' means a hook. A capitalised NEVER in CLAUDE.md is still only a request.",
+     "diagram": "flowchart TB\n  A{What kind of requirement?} -->|Preference| B[CLAUDE.md instruction]\n  A -->|Prohibition| C[permissions deny rule in settings]\n  A -->|Must run every time| D[Hook]\n  B --> E[Followed as guidance]\n  C --> F[Enforced by the client]\n  D --> F",
+     "video": null,
+     "source": {
+      "title": "Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+     }
+    },
+    {
      "objective": "Configure Claude Code CLI invocations for automated CI/CD pipelines using non-interactive flags, permission modes, and cost and turn limits that prevent runaway executions.",
      "title": "GitHub Actions and hook gates",
      "gist": "In CI the action passes CLI flags through `claude_args`, triggers on a mention or a prompt, and hooks give deterministic checks around tool calls.",
@@ -449,7 +491,8 @@
      "`--output-format json` gives a `result` field and cost; `--json-schema` adds a validated `structured_output` field.",
      "`context: fork` runs a skill as a fresh subagent that cannot see your conversation; its instructions must stand alone.",
      "CLAUDE.md every session, rules with `paths` for matching files, skills on demand, hooks for guaranteed actions, permissions for boundaries.",
-     "Permission modes: `dontAsk` denies prompts, `acceptEdits` auto-approves file edits, `plan` blocks edits, `auto` uses a classifier."
+     "Permission modes: `dontAsk` denies prompts, `acceptEdits` auto-approves file edits, `plan` blocks edits, `auto` uses a classifier.",
+     "A preference goes in CLAUDE.md, a prohibition in a `permissions.deny` rule, an action that must run every time in a hook; `REVIEW.md` holds instructions for code review only."
     ],
     "traps": [
      "Setting a job timeout or picking a smaller model instead of `--max-turns` and `--max-budget-usd` when runs overrun.",
@@ -509,6 +552,26 @@
     {
      "q": "In the GitHub Action, where do `--max-turns` and `--allowedTools` go, and what stops bot loops?",
      "a": "In the `claude_args` input. Bot actors are rejected unless listed in `allowed_bots`; triggering users need write access."
+    },
+    {
+     "q": "A style preference, a command that must never run, and a formatter that must run after every edit. Which mechanism for each?",
+     "a": "Preference: CLAUDE.md. Prohibition: a `permissions.deny` rule in settings. Must run every time: a hook, such as `PostToolUse` on `Edit|Write`."
+    },
+    {
+     "q": "A PreToolUse hook returns allow for a command that a deny rule matches. What happens?",
+     "a": "The deny rule still blocks it. Hook decisions do not bypass permission rules, which evaluate deny, then ask, then allow."
+    },
+    {
+     "q": "What is REVIEW.md, and how does it differ from CLAUDE.md?",
+     "a": "Repository instructions for code review only: what to flag, at what severity, what to skip. CLAUDE.md holds project-wide rules for every task."
+    },
+    {
+     "q": "A pull request edits REVIEW.md to stop the reviewer flagging its own changes. Does that work?",
+     "a": "No. Code Review reads REVIEW.md from the base or default branch, never from the pull request's own changes."
+    },
+    {
+     "q": "Do `--max-turns` and `--max-budget-usd` work in interactive sessions, and is the budget cap exact?",
+     "a": "Print mode only. The budget uses a client-side cost estimate and spend can pass the cap, so leave headroom."
     }
    ]
   },
@@ -942,7 +1005,7 @@
       "Return only high-signal fields; resolve opaque UUIDs to names or 0-indexed ids, and offer a `response_format` enum of concise or detailed.",
       "Paginate, filter and truncate; Claude Code caps tool responses around 25,000 tokens, and truncation messages should steer toward narrower calls.",
       "Signal failures as errors: `is_error: true` on the `tool_result` (API) or the MCP `isError` flag, with actionable text instead of a traceback.",
-      "Structured error fields such as a `retriable` flag let the agent choose retry versus escalate without parsing prose."
+      "Return structured error metadata with the flag: an `errorCategory` (transient, validation, permission), an `isRetryable` boolean and a human-readable description, so the agent chooses retry, fix or escalate without parsing prose."
      ],
      "tip": "A server that returns 'Error: invalid document' as a normal result gets treated as content; the fix is the protocol error flag. Prepending SYSTEM ERROR or raising an unhandled exception are the distractors.",
      "diagram": "flowchart LR\n  A[Prerequisite tool forced first] --> B[Dependent tools next turn]\n  B --> C{Call failed?}\n  C -->|Yes| D[is_error true, actionable message]\n  C -->|No| E[Concise, high-signal result]",
@@ -962,7 +1025,7 @@
      "MCP scopes: local (default, private), project (`.mcp.json`, shared), user (all projects); precedence local, project, user, whole entry wins.",
      "`${VAR}` and `${VAR:-default}` keep secrets out of `.mcp.json`; verify discovery with `claude mcp list` or `/mcp`.",
      "Descriptions of 3 to 4 sentences or more, unambiguous parameter names, namespacing; split multi-mode tools.",
-     "Return high-signal, paginated results and flag failures with `is_error` or the MCP `isError` flag."
+     "Return high-signal, paginated results; flag failures with `is_error` or the MCP `isError` flag, plus an error category and a retryable flag."
     ],
     "traps": [
      "Adding system-prompt rules or disabling a competing tool instead of improving the MCP tool's description.",
@@ -1026,6 +1089,10 @@
     {
      "q": "What is the default cap on tool response size in Claude Code, and how do you design around it?",
      "a": "About 25,000 tokens. Paginate, filter, truncate with steering messages, offer concise versus detailed response formats, and prefer targeted searches."
+    },
+    {
+     "q": "Which fields make an MCP tool error actionable for the agent?",
+     "a": "The `isError` flag plus structured metadata: `errorCategory` (transient, validation, permission), an `isRetryable` boolean and a human-readable description."
     }
    ]
   },
@@ -1172,6 +1239,26 @@
      }
     },
     {
+     "objective": "Apply context window optimization techniques — summarization, sliding windows, structured state objects, and selective retention — to maintain response quality as conversations exceed practical token limits.",
+     "title": "Sliding windows, input order and tool definition cost",
+     "gist": "A sliding window keeps only recent history and results, so pin the facts that must survive, order the input so nothing important sits in the middle, and count the tokens tool definitions take.",
+     "points": [
+      "A sliding window sends only the most recent turns or results and drops the oldest. The API does not trim `messages` for you; your application chooses what to resend. Chat apps such as claude.ai can manage context on a rolling first in, first out basis.",
+      "Tool result clearing is a server-side window over tool results: it clears the oldest results first and keeps the most recent tool uses, 3 by default.",
+      "A window forgets. Amounts, dates, order numbers and commitments stated early fall out, so keep them in a persistent case-facts block included in every prompt, outside the window.",
+      "Apply the same window to retrieved results: carry forward only the passages the current question needs, not every earlier retrieval.",
+      "Order the input by position: long documents first and the question last (up to 30 percent better in tests). In aggregated input, lead with a key-findings summary and use section headers, because the middle is the part most easily missed.",
+      "Tool definitions consume context on every request before any work starts; a five-server setup can use about 55k tokens. Give each agent only the tools it needs, or defer loading with tool search, which typically cuts that by over 85 percent."
+     ],
+     "tip": "'The agent forgot the refund amount agreed twenty turns ago' means the fact was inside the window or a summary; pin it in a case-facts block. 'Context is half full before the first message' points to tool definitions.",
+     "diagram": "flowchart LR\n  A[Tool definitions: sent on every request] --> B[Pinned case facts block]\n  B --> C[Sliding window of recent turns and results]\n  C --> D[Current question last]\n  E[Oldest turns] -->|Dropped or summarized| C",
+     "video": null,
+     "source": {
+      "title": "Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+     }
+    },
+    {
      "objective": "Select the appropriate API processing mode — synchronous Messages API or asynchronous Message Batches API — based on latency requirements, workflow blocking behavior, and acceptable processing windows.",
      "title": "Sync for now, batch for later",
      "gist": "If nobody is waiting on the answer, the Message Batches API halves the price; if the workflow blocks on the result, call Messages synchronously.",
@@ -1238,7 +1325,8 @@
      "Subagents spend tens of thousands of tokens and return 1,000 to 2,000; compaction for flow, notes for milestones, subagents for parallel work.",
      "Tool result clearing defaults: trigger 100,000 input tokens, keep 3 tool uses; clearing invalidates the cache at that point.",
      "Batches API: 50% off, most done within 1 hour, 24 h window, 29-day results, 100,000 requests or 256 MB; only when nothing is waiting.",
-     "Structured output cut by `max_tokens` is invalid: partition the task, call per subset, merge the arrays."
+     "Structured output cut by `max_tokens` is invalid: partition the task, call per subset, merge the arrays.",
+     "A sliding window keeps only recent turns and results, so pin key facts outside it and put key findings first; tool definitions also count toward the window on every request."
     ],
     "traps": [
      "Resuming with full history and an instruction to prefer recent results, instead of re-fetching live data.",
@@ -1306,6 +1394,18 @@
     {
      "q": "40% of review suggestions flag intentional patterns. Scalable fix?",
      "a": "Annotated few-shot examples distinguishing acceptable patterns from real defects, persisted in CLAUDE.md or rules so every review sees them."
+    },
+    {
+     "q": "What is the risk of a sliding window over conversation history, and what is the fix?",
+     "a": "Early facts such as amounts, dates and order numbers fall out. Keep them in a persistent case-facts block included in every prompt."
+    },
+    {
+     "q": "How much context can tool definitions consume, and how do you cut it?",
+     "a": "A five-server setup can use about 55k tokens on every request. Scope tools per agent or defer loading with tool search."
+    },
+    {
+     "q": "Where do key findings go in a long aggregated input?",
+     "a": "At the beginning, with section headers for the details and the question last. The middle of long input is most easily missed."
     }
    ]
   }

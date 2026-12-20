@@ -43,7 +43,6 @@ and open `http://<host>:3003`. The image is the bots' image (Python, Claude Code
 | `web.py` | FastAPI app: exam loading, recorder, actions, decoder, plan and flashcard endpoints, exam mode, NDJSON streaming. |
 | `plan.py` | The review ladder, due queue, next-question order and plan numbers: pure functions over a bot's `state.json` (`srs`, `exam_date`, `pace`). |
 | `static/index.html`, `app.css`, `app.js`, `favicon.svg` | The site. No build step. Phosphor icons and the fonts come from a CDN. |
-| `static/motion.css` | The shared motion kit, copied in unchanged: blocks marked `data-p` rise in on scroll, and a view change runs as a view transition (`app.js` wraps the hash route). |
 | `study/<exam>.json` | Per exam: `start` links; `domains` with a summary (what you need to know), study notes (gist, points, exam tip, Mermaid diagram, video, source), flashcards (`cards`) and the reading list. |
 | `static/icons/` | Official product icons used in the diagrams; rebuilt by `python tools/build_icons.py`. |
 | `tools/` | `check_study.py` (validate a study JSON), `merge_cards.py` (merge agent-written flashcards), `new_exam.py` (generate a Claude-certification bot folder from the CCAR-P template with its bank from claudearchitects.org and the MIT all-certs bank), `import_banks.py` (import open-licensed community banks found on GitHub: answer resolution, domain classification, de-duplication), `predecode.py` (decode a bank ahead of time, run inside the container). |

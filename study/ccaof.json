@@ -1,6 +1,6 @@
 {
  "exam": "Claude Certified Associate - Foundations (CCAO-F)",
- "intro": "About 60 items in about 120 minutes, pass mark 720/1000 (assumed), USD 99 at Pearson VUE. It tests everyday Claude use: judging outputs, fitting Claude into a workflow, responsible use, prompting, picking a model or capability, Projects and memory, and troubleshooting. Read each domain summary first, then the notes; the cards and the cram sheet are the recall drill.",
+ "intro": "70 questions (60 scored, 10 unscored and not marked) in 120 minutes, pass mark 720/1000, exam guide 1.1 in force since 7 December 2026. USD 99 at Pearson VUE. It tests everyday Claude use across six domains: judging outputs, designing workflows, responsible use and data protection, defining tasks and prompting, picking a capability, model and context strategy, and configuring Projects and knowledge. Items test judgement in work scenarios; you do not need to recall published figures such as pricing, context-window sizes or rate limits. Read each domain summary first, then the notes; the cards and the cram sheet are the recall drill.",
  "start": [
   {
    "title": "Timed mock exam (CCAO-F)",
@@ -11,7 +11,7 @@
   {
    "title": "Blueprint: domains and objectives",
    "url": "https://claudearchitects.org/resources#CCAO-F",
-   "note": "The 7 domains with their weights and the objectives this page is built around.",
+   "note": "Community page of domains, weights and objectives. Check it against exam guide 1.1, which has six domains and 21 skills.",
    "kind": "free"
   },
   {
@@ -41,8 +41,8 @@
  ],
  "domains": [
   {
-   "domain": "Output Evaluation and Validation",
-   "weight": 21,
+   "domain": "Output Evaluation and Quality Control",
+   "weight": 20,
    "links": [
     {
      "title": "Reduce hallucinations",
@@ -67,6 +67,12 @@
      "url": "https://www.anthropic.com/ai-fluency",
      "note": "Discernment and Diligence lessons: how to judge and own AI output.",
      "kind": "official"
+    },
+    {
+     "title": "What are artifacts and how do I use them?",
+     "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+     "note": "What an artifact is, and when Claude's output becomes one instead of an inline reply.",
+     "kind": "official"
     }
    ],
    "video": {
@@ -75,34 +81,28 @@
     "channel": "Anthropic",
     "min": 5
    },
-   "diagram": "flowchart LR\n  A([Claude draft]) --> B{Every claim traceable?}\n  B -->|No| C[Source it or remove it]\n  B -->|Yes| D{All required parts covered?}\n  D -->|No| E[Fill gaps or justify exclusions]\n  D -->|Yes| F[Apply style guide and format]\n  F --> G([Human sign-off, then release])",
+   "diagram": "flowchart LR\n  A([Claude draft]) --> B{Meets requirements and sources?}\n  B -->|No| C[Revise or correct]\n  B -->|Yes| D{Every specific verified?}\n  D -->|No| E[Check sources, flag or remove]\n  D -->|Yes| F{High stakes or external?}\n  F -->|Yes| G[Deeper review or escalate]\n  F -->|No| H[Adapt format for the audience]\n  G --> H\n  H --> I([Release under your name])",
+   "summary": {
+    "tests": "Whether you can judge a Claude output against its requirements and sources, catch unsupported content, set review depth by the stakes, and deliver it in the right form.",
+    "must_know": [
+     "Classify every output: ready to use, needs revision, or needs human correction. Polish and confident tone prove nothing.",
+     "Verify each specific claim, figure, quote and citation against the source or an authoritative reference; flag or remove what cannot be confirmed.",
+     "Asking Claude whether its own output is accurate or complete is not independent verification.",
+     "Completeness is checked item by item against the requirements and the source's major sections.",
+     "Review depth follows consequence of error and destination: internal draft, sense check; external or high-stakes, verify everything and escalate what is beyond your expertise.",
+     "Wrong terms or voice: give Claude the style guide and glossary once, ideally in Project instructions, instead of hand-editing every draft.",
+     "Pick the delivery form by the next user: inline reply, artifact, created file, structured data, or a code-executed result when a figure must be exact.",
+     "4Ds: Delegation, Description, Discernment (product, process, performance), Diligence (creation, transparency, deployment)."
+    ],
+    "traps": [
+     "Accepting Claude's self-assessment that nothing was omitted or that its figures are right.",
+     "Judging accuracy by word count, section count, thesis quality or confident phrasing.",
+     "Deleting every number so nothing can be wrong, or giving an external deliverable the same light check as an internal draft."
+    ]
+   },
    "notes": [
     {
-     "objective": "Verify factual accuracy and detect potential hallucinations in Claude-generated content before distribution or use.",
-     "title": "Trace every claim to a source",
-     "gist": "Confident wording is not evidence; a figure or claim leaves the draft only when you can point to where it came from.",
-     "points": [
-      "Check each specific statistic, date, quote or citation against the source document or a trusted reference; tone and polish prove nothing.",
-      "Vague authority such as 'an established best practice' with no citation: flag it and require a named source or remove it.",
-      "Prompt-side guards: let Claude say it does not know, ask for word-for-word quotes first on long documents (over about 20k tokens), require a supporting quote per claim or a retraction.",
-      "Restrict Claude to the provided documents when the answer must come from them, not from general knowledge.",
-      "Running the same prompt several times and comparing (best-of-N) exposes unstable, likely fabricated details."
-     ],
-     "tip": "Stems say a figure 'will be cited directly' or a claim 'sounds authoritative'. The answer verifies against the source; options that judge by confidence, word count or structure are distractors.",
-     "diagram": "flowchart TB\n  A[Claim in Claude output] --> B{Source supports it?}\n  B -->|Yes| C[Keep and cite]\n  B -->|No| D[Flag: source it or remove it]\n  D --> E[Never publish on tone alone]",
-     "video": {
-      "id": "cfqtFvWOfg0",
-      "title": "Why Large Language Models Hallucinate",
-      "channel": "IBM Technology",
-      "min": 10
-     },
-     "source": {
-      "title": "Reduce hallucinations",
-      "url": "https://docs.claude.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
-     }
-    },
-    {
-     "objective": "Assess structural completeness and requirement alignment in Claude outputs to identify gaps or missing components.",
+     "objective": "Output Evaluation and Fitness for Purpose",
      "title": "Check coverage against the requirements",
      "gist": "Completeness means every required element and every critical source section is covered or deliberately excluded, not that the output looks finished.",
      "points": [
@@ -121,26 +121,89 @@
      }
     },
     {
-     "objective": "Evaluate and revise Claude-generated content to align with organizational style guides, terminology standards, and editorial requirements.",
-     "title": "Fix terminology at the source",
-     "gist": "When accurate output uses the wrong house terms, give Claude the style guide and glossary rather than editing every draft by hand.",
+     "objective": "Output Evaluation and Fitness for Purpose",
+     "title": "Define the bar before you grade",
+     "gist": "Quality assurance starts with written, measurable criteria and the reference materials in hand; only then does validating a Claude output mean anything.",
      "points": [
-      "Most direct fix for terminology drift: supply the style guide, glossary or approved-terms list in the prompt or Project instructions and regenerate.",
-      "Examples of approved output steer wording, tone and structure more reliably than abstract instructions.",
-      "Tell Claude what to do, not what to avoid: 'use the glossary terms' beats 'do not use jargon'.",
-      "A voice problem that recurs in every chat belongs in Project custom instructions so each conversation starts correct.",
-      "Editorial constraints (length, headings, citation style) are stated up front, then checked on review."
+      "Good criteria are specific, measurable, achievable and relevant: 'every figure matches the source table and all five required sections are present', not 'a good report'.",
+      "Sequence: define criteria and gather sources, then check coverage and cross-check facts, then style and format, then sign-off and distribution.",
+      "Classify the result against the bar: ready to use, needs revision in another prompt round, or needs correction by a person with the expertise.",
+      "Reporting a trial to a committee: lead with measured results against the agreed criteria plus the limits found, not anecdotes."
      ],
-     "tip": "Options that edit by hand each time, 'accept the minor friction' or tell the team to adopt Claude's style are traps; the answer feeds the standard to Claude once.",
-     "diagram": "flowchart TB\n  A[Output uses off-standard terms] --> B[Add glossary and style guide]\n  B --> C[Add one approved example]\n  C --> D[Regenerate and compare]\n  D --> E[Move rules into Project instructions]",
+     "tip": "'What is the proper sequence' questions put criteria and prerequisites first and distribution last. Any order that validates before criteria exist is wrong.",
+     "diagram": "flowchart LR\n  A[Write measurable criteria] --> B[Gather sources and references]\n  B --> C[Validate the output against them]\n  C --> D{Meets the bar?}\n  D -->|No| E[Revise prompt or draft]\n  D -->|Yes| F[Approve and distribute]",
      "video": null,
      "source": {
-      "title": "Increase output consistency",
-      "url": "https://docs.claude.com/en/docs/test-and-evaluate/strengthen-guardrails/increase-consistency"
+      "title": "Define success criteria and build evaluations",
+      "url": "https://docs.claude.com/en/docs/test-and-evaluate/define-success"
      }
     },
     {
-     "objective": "Select appropriate output formats and structures that optimize clarity, scannability, and usability for intended stakeholders.",
+     "objective": "Output Evaluation and Fitness for Purpose",
+     "title": "Discernment judges, Diligence owns",
+     "gist": "Discernment is judging the product, process and performance of Claude's work; Diligence is doing it responsibly, transparently and with accountability for what you release.",
+     "points": [
+      "The AI Fluency Framework has four competencies, the 4Ds: Delegation, Description, Discernment, Diligence.",
+      "Discernment has three lenses: product (is the output correct and fit), process (did Claude reason sensibly), performance (how the interaction went).",
+      "Diligence has three parts: creation (responsible choices while building), transparency (being open that AI was involved and how), deployment (owning the outcome you release).",
+      "Handle feedback systematically: ask reviewers to clarify vague comments, record which feedback drove which change, never apply contradictory feedback at once.",
+      "A claim that AI can fully replace human review of compliance documents is answered with evidence of limits and a human-owned sign-off, even to the budget holder."
+     ],
+     "tip": "'Judging quality' maps to Discernment; 'accountability, transparency, ownership' maps to Diligence. Delegation and Description are the planning and prompting side.",
+     "diagram": "flowchart LR\n  A[Claude output] --> B[Discernment: product, process, performance]\n  B --> C{Good enough?}\n  C -->|No| D[Describe better and retry]\n  C -->|Yes| E[Diligence: transparent, accountable release]",
+     "video": null,
+     "source": {
+      "title": "AI Fluency: Framework and Foundations",
+      "url": "https://www.anthropic.com/ai-fluency"
+     }
+    },
+    {
+     "objective": "Hallucination Detection and Verification",
+     "title": "Trace every claim to a source",
+     "gist": "Confident wording is not evidence; a figure or claim leaves the draft only when you can point to where it came from.",
+     "points": [
+      "Check each specific statistic, date, quote or citation against the source document or a trusted reference; tone and polish prove nothing.",
+      "Vague authority such as 'an established best practice' with no citation: flag it and require a named source or remove it.",
+      "Prompt-side guards: let Claude say it does not know, ask for word-for-word quotes first on long documents, require a supporting quote per claim or a retraction.",
+      "Restrict Claude to the provided documents when the answer must come from them, not from general knowledge.",
+      "Running the same prompt several times and comparing (best-of-N) exposes unstable, likely fabricated details.",
+      "Asking Claude to confirm its own output is not independent confirmation. Check against the source or an authoritative outside reference, and read for internal inconsistencies and one-sided framing."
+     ],
+     "tip": "Stems say a figure 'will be cited directly' or a claim 'sounds authoritative'. The answer verifies against the source; options that judge by confidence, word count or structure are distractors.",
+     "diagram": "flowchart TB\n  A[Claim in Claude output] --> B{Source supports it?}\n  B -->|Yes| C[Keep and cite]\n  B -->|No| D[Flag: source it or remove it]\n  D --> E[Never publish on tone alone]",
+     "video": {
+      "id": "cfqtFvWOfg0",
+      "title": "Why Large Language Models Hallucinate",
+      "channel": "IBM Technology",
+      "min": 10
+     },
+     "source": {
+      "title": "Reduce hallucinations",
+      "url": "https://docs.claude.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+     }
+    },
+    {
+     "objective": "Review Depth and Escalation",
+     "title": "Match review depth to the stakes",
+     "gist": "How hard you check depends on what happens if the output is wrong and who will rely on it; the person who releases the work stays accountable.",
+     "points": [
+      "Ask two questions: what is the consequence of an error, and where is the output going? An internal working draft needs a sense check; a client deliverable, a published figure or a board paper needs every specific verified.",
+      "Decide what must be independently verified: numbers, names, dates, quotations, citations, legal or regulatory statements, and anything the reader will act on.",
+      "Three outcomes after review: use it, correct it yourself, or escalate it to a person with the expertise or authority to decide.",
+      "Escalate when the content is outside your competence, when it affects someone's health, legal rights, finances, job, housing or education, or when policy names a reviewer. Anthropic's Usage Policy requires a qualified person to review such recommendations before they are used.",
+      "A good average does not clear a batch: one wrong safety contact or dosage is checked and fixed even when the batch passes its accuracy target.",
+      "Claude rating its own draft is not review. Review is done against sources by someone accountable."
+     ],
+     "tip": "Stems state where the output goes (internal notes, client, regulator) and what an error would cost. Pick the option whose checking effort matches that; 'send it, the client can ask for corrections' and 'accept the batch on its average' are wrong.",
+     "diagram": "flowchart TB\n  A[AI-assisted work product] --> B{Low stakes, internal draft?}\n  B -->|Yes| C[Sense check and use]\n  B -->|No| D[Verify every specific against sources]\n  D --> E{Within your expertise and authority?}\n  E -->|Yes| F[Correct and release under your name]\n  E -->|No| G[Escalate to a qualified reviewer]",
+     "video": null,
+     "source": {
+      "title": "Usage Policy",
+      "url": "https://www.anthropic.com/legal/aup"
+     }
+    },
+    {
+     "objective": "Output Adaptation and Format Selection",
      "title": "Format for the reader",
      "gist": "Pick the structure the audience will actually scan: lead with the decision, then supporting detail, in the form their workflow consumes.",
      "points": [
@@ -159,61 +222,45 @@
      }
     },
     {
-     "objective": "Establish quality assurance protocols by defining evaluation criteria and completing prerequisite activities before validating Claude outputs.",
-     "title": "Define the bar before you grade",
-     "gist": "Quality assurance starts with written, measurable criteria and the reference materials in hand; only then does validating a Claude output mean anything.",
+     "objective": "Output Adaptation and Format Selection",
+     "title": "Pick the delivery form: inline, artifact, file or computed result",
+     "gist": "The same content can be delivered as a chat reply, an artifact, a downloadable file, structured data or a code-executed result; choose by who uses it next and how exact it must be.",
      "points": [
-      "Good criteria are specific, measurable, achievable and relevant: 'F1 of at least 0.85 on 10,000 held-out posts', not 'classify well'.",
-      "Sequence: define criteria and gather sources, then check coverage and cross-check facts, then style and format, then sign-off and distribution.",
-      "Grading ladder: code checks (exact or string match) are fastest; a model judge with a clear rubric scales; human review is best but slow, so sample it.",
-      "Prefer many automated test cases over a few hand-graded ones, and include edge cases: irrelevant, overlong or ambiguous inputs.",
-      "Reporting a trial to a committee: lead with measured results against the agreed criteria plus the limits found, not anecdotes."
+      "Inline reply: a quick answer or short text you will paste elsewhere. Nothing to keep or share as an object.",
+      "Artifact: something you would put in front of someone, such as a document, deck, dashboard, diagram or small interactive tool. It opens beside the chat and can be edited, revisited and shared.",
+      "File: when the recipient works in Excel, Word, PowerPoint or PDF, ask for that file. With code execution and file creation on, Claude builds it, and Anthropic's document Skills are applied automatically.",
+      "Computation that must be exact: have Claude run code on the uploaded data instead of estimating in prose, then check the result against a known total.",
+      "Structured data such as a table, CSV or JSON: when another tool or person will sort, filter or load the output. Name the columns or fields.",
+      "A raw output is rarely the final form. Edit it for the audience and check it in the real destination: the template, the email client, the slide."
      ],
-     "tip": "'What is the proper sequence' questions put criteria and prerequisites first and distribution last. Any order that validates before criteria exist is wrong.",
-     "diagram": "flowchart LR\n  A[Write measurable criteria] --> B[Gather sources and references]\n  B --> C[Validate the output against them]\n  C --> D{Meets the bar?}\n  D -->|No| E[Revise prompt or draft]\n  D -->|Yes| F[Approve and distribute]",
+     "tip": "Look for the next user of the output. A spreadsheet for finance means a real file with formulas; a total that will be quoted means code execution; a quick reply to a colleague stays inline. Pasting a long chat answer into a deck is the distractor.",
+     "diagram": "flowchart TB\n  A{Who uses it next?} -->|You, right now| B[Inline reply]\n  A -->|Others view or reuse it| C[Artifact]\n  A -->|Works in Office or PDF| D[Created file]\n  A -->|Another tool loads it| E[Table, CSV or JSON]\n  A -->|Figure must be exact| F[Code-executed result]",
      "video": null,
      "source": {
-      "title": "Define success criteria and build evaluations",
-      "url": "https://docs.claude.com/en/docs/test-and-evaluate/define-success"
+      "title": "What are artifacts and how do I use them?",
+      "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
      }
     },
     {
-     "objective": "Apply the AI Fluency Framework's Discernment and Diligence competencies to systematically review and validate Claude-generated deliverables.",
-     "title": "Discernment judges, Diligence owns",
-     "gist": "Discernment is judging the product, process and performance of Claude's work; Diligence is doing it responsibly, transparently and with accountability for what you release.",
+     "objective": "Output Adaptation and Format Selection",
+     "title": "Fix terminology at the source",
+     "gist": "When accurate output uses the wrong house terms, give Claude the style guide and glossary rather than editing every draft by hand.",
      "points": [
-      "The AI Fluency Framework has four competencies, the 4Ds: Delegation, Description, Discernment, Diligence.",
-      "Discernment has three lenses: product (is the output correct and fit), process (did Claude reason sensibly), performance (how the interaction went).",
-      "Diligence has three parts: creation (responsible choices while building), transparency (being open that AI was involved and how), deployment (owning the outcome you release).",
-      "Handle feedback systematically: ask reviewers to clarify vague comments, record which feedback drove which change, never apply contradictory feedback at once.",
-      "A claim that AI can fully replace human review of compliance documents is answered with evidence of limits and a human-owned sign-off, even to the budget holder."
+      "Most direct fix for terminology drift: supply the style guide, glossary or approved-terms list in the prompt or Project instructions and regenerate.",
+      "Examples of approved output steer wording, tone and structure more reliably than abstract instructions.",
+      "Tell Claude what to do, not what to avoid: 'use the glossary terms' beats 'do not use jargon'.",
+      "A voice problem that recurs in every chat belongs in Project custom instructions so each conversation starts correct.",
+      "Editorial constraints (length, headings, citation style) are stated up front, then checked on review."
      ],
-     "tip": "'Judging quality' maps to Discernment; 'accountability, transparency, ownership' maps to Diligence. Delegation and Description are the planning and prompting side.",
-     "diagram": "flowchart LR\n  A[Claude output] --> B[Discernment: product, process, performance]\n  B --> C{Good enough?}\n  C -->|No| D[Describe better and retry]\n  C -->|Yes| E[Diligence: transparent, accountable release]",
+     "tip": "Options that edit by hand each time, 'accept the minor friction' or tell the team to adopt Claude's style are traps; the answer feeds the standard to Claude once.",
+     "diagram": "flowchart TB\n  A[Output uses off-standard terms] --> B[Add glossary and style guide]\n  B --> C[Add one approved example]\n  C --> D[Regenerate and compare]\n  D --> E[Move rules into Project instructions]",
      "video": null,
      "source": {
-      "title": "AI Fluency: Framework and Foundations",
-      "url": "https://www.anthropic.com/ai-fluency"
+      "title": "Increase output consistency",
+      "url": "https://docs.claude.com/en/docs/test-and-evaluate/strengthen-guardrails/increase-consistency"
      }
     }
    ],
-   "summary": {
-    "tests": "Whether you can tell a polished Claude output from a correct, complete, on-standard one, and run a defined review before anything is distributed.",
-    "must_know": [
-     "Verify every specific claim, figure or citation against the source; confident tone, length and structure prove nothing.",
-     "Unsourced claims such as 'a widely accepted best practice' are flagged: name a source or remove them.",
-     "Completeness is checked by comparing the source's major sections and the original requirements with the output, item by item.",
-     "Conflicting extracted requirements go back to the stakeholders to resolve; never merge or drop them silently.",
-     "Terminology or voice mismatches are fixed by supplying the style guide and glossary (ideally in Project instructions), not by hand edits.",
-     "Define specific, measurable criteria and gather references before validating; then coverage, facts, style, sign-off.",
-     "4Ds: Delegation, Description, Discernment (product, process, performance), Diligence (creation, transparency, deployment)."
-    ],
-    "traps": [
-     "Accepting Claude's self-assessment that nothing was omitted instead of independent verification.",
-     "Judging accuracy by word count, section count, thesis quality or confident phrasing.",
-     "Rewriting terminology by hand every time instead of giving Claude the standard once."
-    ]
-   },
    "cards": [
     {
      "q": "A Claude figure 'per the latest industry report' will be cited in a board deck. What first?",
@@ -236,16 +283,16 @@
      "a": "Give Claude the style guide and glossary in the prompt or Project instructions and regenerate; do not hand-edit each draft."
     },
     {
-     "q": "What makes a success criterion good in Anthropic's docs?",
-     "a": "Specific, measurable, achievable, relevant: for example F1 of at least 0.85 on a held-out set of 10,000 items."
+     "q": "What makes a success criterion good?",
+     "a": "Specific, measurable, achievable and relevant, for example 'every figure matches the source and all five sections are present'."
     },
     {
      "q": "Order the QA steps: cross-check facts, define criteria, gather sources, distribute, check style.",
      "a": "Define criteria, gather sources, check coverage and cross-check facts, check style and format, then distribute."
     },
     {
-     "q": "Which grading method is fastest and most scalable, and which is best but slowest?",
-     "a": "Code-based grading (exact or string match) is fastest; human grading is highest quality but slow and expensive."
+     "q": "What are the three classifications for a reviewed Claude output?",
+     "a": "Ready to use, requiring revision, or requiring human correction."
     },
     {
      "q": "Name the four AI Fluency competencies.",
@@ -260,22 +307,42 @@
      "a": "Creation, transparency and deployment diligence: responsible building, openness about AI use, ownership of what you release."
     },
     {
-     "q": "Two constructive ways to handle reviewer feedback on a Claude draft?",
-     "a": "Ask reviewers to clarify vague feedback before changing anything, and document which feedback item drove which revision."
-    },
-    {
      "q": "Trap: which signals wrongly suggest a Claude analysis is accurate?",
      "a": "Confident tone, section count, word count, a strong thesis or varied sentences. Only source verification tests accuracy."
     },
     {
      "q": "Which prompt-side guards reduce hallucination?",
      "a": "Let Claude say it does not know, ask for word-for-word quotes first, require a citation per claim or retraction, restrict to provided documents."
+    },
+    {
+     "q": "Why is asking Claude to confirm its figures are accurate not verification?",
+     "a": "It is not independent. Confirmation must come from the source documents or an authoritative outside reference."
+    },
+    {
+     "q": "A client brief and an internal working note both came from Claude. Same review?",
+     "a": "No. Depth follows consequence of error and destination: verify every specific in the external brief; a sense check can do for the internal note."
+    },
+    {
+     "q": "When do you escalate an AI-assisted output instead of fixing it yourself?",
+     "a": "When it is outside your expertise or authority, or affects someone's health, legal rights, money or job. A qualified person reviews it."
+    },
+    {
+     "q": "A batch is 96 percent accurate, above target, but one entry has a wrong safety contact. Accept?",
+     "a": "No. Fix and check the safety-critical item; an average does not cover an error with serious consequences."
+    },
+    {
+     "q": "Finance needs a quarterly total from a spreadsheet that will be quoted to the board. Which output form?",
+     "a": "A code-executed result: Claude runs the calculation on the uploaded file, and you reconcile it against a known figure."
+    },
+    {
+     "q": "When is an artifact a better form than an inline reply?",
+     "a": "When the output is something others will view, edit or reuse, such as a document, dashboard or small tool, not a quick answer."
     }
    ]
   },
   {
-   "domain": "Workflow Integration and Solution Design",
-   "weight": 16,
+   "domain": "Workflow Design and Integration",
+   "weight": 18,
    "links": [
     {
      "title": "AI Fluency: Framework and Foundations",
@@ -292,13 +359,19 @@
     {
      "title": "Create and edit files with Claude",
      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
-     "note": "Code execution sandbox and network egress controls: the readiness and security side.",
+     "note": "Code execution for data analysis and file output inside a workflow.",
      "kind": "official"
     },
     {
      "title": "When should I use web search, extended thinking, and research?",
      "url": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research",
      "note": "Which claude.ai capability fits which kind of task.",
+     "kind": "official"
+    },
+    {
+     "title": "What are skills?",
+     "url": "https://support.claude.com/en/articles/12512176-what-are-skills",
+     "note": "Skills as repeatable procedures, compared with Projects, custom instructions and connectors.",
      "kind": "official"
     }
    ],
@@ -308,10 +381,72 @@
     "channel": "Anthropic",
     "min": 6
    },
-   "diagram": "flowchart LR\n  A[Map the current process] --> B[Score stages: volume, judgement, risk]\n  B --> C[Claude drafts and synthesises]\n  C --> D[Humans keep decisions and exceptions]\n  D --> E[Pilot with monitoring]\n  E --> F([Scale on measured results])",
+   "diagram": "flowchart LR\n  A[Map the workflow and baseline] --> B{Reversible, low stakes, no empathy needed?}\n  B -->|Yes| C[AI-executed]\n  B -->|Partly| D[Claude drafts, human reviews]\n  B -->|No| E[Human-retained]\n  C --> F[Make it repeatable: Project, Skill, connector]\n  D --> F\n  F --> G[Pilot, measure, then scale]\n  G --> H([Tell stakeholders scope and limits])",
+   "summary": {
+    "tests": "Whether you can run a deliverable from brief to plan with Claude, decide which workflow steps Claude executes and which people keep, make a recurring task repeatable, and describe Claude honestly to stakeholders.",
+    "must_know": [
+     "Deliverable lifecycle: requirements, research with cited sources, data analysis by code execution, synthesis into a plan, with a check between stages.",
+     "Delegation criteria: reversibility, stakes, need for human judgement or empathy, accountability. Label each step AI-executed, human-reviewed or human-retained.",
+     "Over-delegation: Claude alone on an irreversible, high-stakes or empathy-heavy step. Claude can still prepare the material.",
+     "Before redesigning: map the process, record the baseline and find the stage where work queues up.",
+     "Repeatable workflow: Project for context, Skill for procedure, connector for live sources, code for exact steps, a fixed format and a human check.",
+     "Roll out in order: assess, pilot a small scope with monitoring, then scale on measured results.",
+     "Handover needs purpose, inputs, steps, checks and limits written down, plus access for the new owner.",
+     "Stakeholder messages state what Claude does, what stays human and where it can fail; never overstate or understate."
+    ],
+    "traps": [
+     "Letting Claude run discovery interviews or invent a roadmap instead of synthesising what humans gathered.",
+     "Calling the stage with the longest task time the bottleneck, instead of the one with the biggest backlog.",
+     "Promising a finished, send-ready output when the workflow produces a strong draft that still needs a human edit."
+    ]
+   },
    "notes": [
     {
-     "objective": "Identify which tasks and process stages in knowledge work are most suitable for Claude integration based on impact potential and workflow characteristics.",
+     "objective": "End-to-End Deliverable Workflows",
+     "title": "From brief to plan in four stages",
+     "gist": "A research or planning deliverable moves through requirements, sourced research, data analysis and synthesis; use the right Claude capability at each stage and check the output before the next one.",
+     "points": [
+      "Requirements: fix the decision, audience, scope and success criteria first. Ask Claude to restate the brief and list open questions before any research.",
+      "Research: turn on Research for questions that need many sources. Claude runs searches that build on each other across the web and your connected tools, and the report cites its sources.",
+      "Open the citations that carry the argument. A cited source can still be misread, outdated or weak.",
+      "Analysis: upload the data and have Claude run code for the numbers and charts, so figures are computed, not estimated. Reconcile one total by hand.",
+      "Synthesis: ask for a plan with recommendations, owners, dates, risks and the evidence behind each point, in the format the audience uses.",
+      "Put a checkpoint between stages. An error in the requirements or the research that is carried into the plan costs far more to fix later."
+     ],
+     "tip": "Ordering stems start with requirements and end with synthesis. The trap options skip the brief, ask plain chat for current market facts, or let Claude estimate totals instead of computing them.",
+     "diagram": "flowchart LR\n  A[Requirements: decision, audience, scope] --> B[Research with cited sources]\n  B --> C[Check the key citations]\n  C --> D[Data analysis by code execution]\n  D --> E[Synthesis into an actionable plan]\n  E --> F([Human review and sign-off])",
+     "video": null,
+     "source": {
+      "title": "Use research on Claude",
+      "url": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+     }
+    },
+    {
+     "objective": "Delegation and Workflow Redesign",
+     "title": "Delegation: what Claude does, what you keep",
+     "gist": "The Delegation competency decides which parts of a task go to Claude, based on problem awareness, platform awareness and a clear split of responsibility.",
+     "points": [
+      "Delegation has three parts: problem awareness (what are we really trying to do), platform awareness (what Claude can and cannot do), task delegation (who does which piece).",
+      "Delegate by four criteria: can the step be undone, how high are the stakes, does it need human judgement or empathy, and who is accountable. Not by how boring it is or by headcount targets.",
+      "Retain tasks that need accountability, confidential relationships or in-person judgement; Claude can still prepare materials for them.",
+      "Autonomous final approval of expense claims or loan decisions fails Delegation: a qualified human keeps the decision.",
+      "Each step gets one of three labels: AI-executed, human-reviewed or human-retained. Over-delegation is handing Claude a step that is irreversible, high-stakes or needs empathy, with no review."
+     ],
+     "tip": "When the stem says 'AI Fluency Delegation competency', the answer weighs reversibility, stakes and accountability and keeps a human on consequential decisions.",
+     "diagram": "flowchart TB\n  A[Task] --> B{Can you specify and check it?}\n  B -->|No| C[Keep human, Claude prepares]\n  B -->|Yes| D{High cost of error?}\n  D -->|Yes| E[Claude drafts, human approves]\n  D -->|No| F[Delegate to Claude]",
+     "video": {
+      "id": "W4Ua6XFfX9w",
+      "title": "Lesson 2B: The 4D Framework | AI Fluency: Framework & Foundations Course",
+      "channel": "Anthropic",
+      "min": 5
+     },
+     "source": {
+      "title": "AI Fluency: Framework and Foundations",
+      "url": "https://www.anthropic.com/ai-fluency"
+     }
+    },
+    {
+     "objective": "Delegation and Workflow Redesign",
      "title": "Pick stages Claude is good at",
      "gist": "Claude pays off on high-volume, text-heavy work with clear inputs; it is a poor fit where the step is a judgement call someone must own.",
      "points": [
@@ -330,7 +465,7 @@
      }
     },
     {
-     "objective": "Conduct foundational planning activities including process mapping and stakeholder analysis before implementing Claude into operational workflows.",
+     "objective": "Delegation and Workflow Redesign",
      "title": "Map the process before automating",
      "gist": "Before any Claude step is added, document the current workflow and know who owns, feeds and is affected by each stage.",
      "points": [
@@ -349,50 +484,50 @@
      }
     },
     {
-     "objective": "Sequence the rollout of Claude integration into critical processes by first assessing stages, then piloting with monitoring, and finally scaling based on results.",
-     "title": "Assess, pilot, then scale",
-     "gist": "Roll Claude into a critical process in three gated stages, and let measured pilot results, not enthusiasm, decide the next step.",
+     "objective": "Delegation and Workflow Redesign",
+     "title": "Measure the baseline before changing anything",
+     "gist": "Before redesigning a Claude workflow, record how it performs today and find which steps cost the most; announcements, rollout and training only come after that diagnosis.",
      "points": [
-      "Stage 1 assess: which tasks Claude handles well and where humans must take over.",
-      "Stage 2 pilot: a small scope (one team, a subset of tickets) with monitoring, review sampling and a rollback path.",
-      "Stage 3 scale: expand only on pilot metrics against the baseline, after refining the workflow from pilot feedback.",
-      "Anthropic's guidance: start with the simplest solution and add complexity only when it demonstrably improves outcomes.",
-      "Keep human checkpoints for high-impact actions during and after the pilot."
+      "Two assessments come first: baseline metrics from recent runs (output quality, duration, cost), then an analysis of which steps create the biggest bottlenecks in time, expense or quality.",
+      "Announcing expected savings, releasing the new version, updating documentation and training the team are later phases; none of them is the opening move.",
+      "Map the current workflow before measuring it: its stages, who is responsible for each and where it branches.",
+      "Good success criteria are specific, measurable, achievable and relevant, for example 'turnaround under one day with no factual errors in a sample of twenty'; most workflows need several (quality, time, cost).",
+      "The baseline is the proof that a change helped, and the version to go back to if it did not."
      ],
-     "tip": "Sequence questions list assess, pilot, refine and scale out of order; the answer starts with assessment and ends with scaling.",
-     "diagram": "flowchart LR\n  A[Assess stages and hand-offs] --> B[Pilot small scope with monitoring]\n  B --> C{Metrics beat baseline?}\n  C -->|No| D[Refine prompts and workflow]\n  D --> B\n  C -->|Yes| E[Scale in stages]",
-     "video": null,
-     "source": {
-      "title": "Building effective agents",
-      "url": "https://www.anthropic.com/engineering/building-effective-agents"
-     }
-    },
-    {
-     "objective": "Evaluate and select workflow activities for Claude assistance by analyzing which steps are genuinely well-suited for AI support versus those requiring human judgment.",
-     "title": "Delegation: what Claude does, what you keep",
-     "gist": "The Delegation competency decides which parts of a task go to Claude, based on problem awareness, platform awareness and a clear split of responsibility.",
-     "points": [
-      "Delegation has three parts: problem awareness (what are we really trying to do), platform awareness (what Claude can and cannot do), task delegation (who does which piece).",
-      "Delegate by two factors: how well the task can be specified and checked, and the cost of an error; not by how boring it is or by headcount targets.",
-      "Retain tasks that need accountability, confidential relationships or in-person judgement; Claude can still prepare materials for them.",
-      "Autonomous final approval of expense claims or loan decisions fails Delegation: a qualified human keeps the decision.",
-      "Delegation is not all-or-nothing; a stage can be 'Claude drafts, human approves'."
-     ],
-     "tip": "When the stem says 'AI Fluency Delegation competency', the answer weighs verifiability and error cost and keeps a human on consequential decisions.",
-     "diagram": "flowchart TB\n  A[Task] --> B{Can you specify and check it?}\n  B -->|No| C[Keep human, Claude prepares]\n  B -->|Yes| D{High cost of error?}\n  D -->|Yes| E[Claude drafts, human approves]\n  D -->|No| F[Delegate to Claude]",
+     "tip": "'Before you redesign' and 'which two activities first' stems want baseline metrics plus a bottleneck analysis; announcing benefits, releasing, documenting and training are the distractors.",
+     "diagram": "flowchart LR\n  A[Map the current workflow] --> B[Record baseline: quality, time, cost]\n  B --> C[Find the costliest steps]\n  C --> D[Only then redesign and pilot]",
      "video": {
-      "id": "W4Ua6XFfX9w",
-      "title": "Lesson 2B: The 4D Framework | AI Fluency: Framework & Foundations Course",
+      "id": "KIGBsQqZcNA",
+      "title": "Evaluate prompts in the Anthropic Console",
       "channel": "Anthropic",
-      "min": 5
+      "min": 3
      },
      "source": {
-      "title": "AI Fluency: Framework and Foundations",
-      "url": "https://www.anthropic.com/ai-fluency"
+      "title": "Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
      }
     },
     {
-     "objective": "Design Claude-assisted workflows by leveraging existing process documentation and performance metrics to identify optimization opportunities and appropriate delegation points.",
+     "objective": "Delegation and Workflow Redesign",
+     "title": "Find the bottleneck, then fix that stage",
+     "gist": "In a multi-stage workflow the constraint is the stage where work piles up; measure each stage, fix that one, pilot the change and only then roll it out.",
+     "points": [
+      "Sequence: document the current workflow (stages, owners, branch points), measure each stage to find the constraint, apply targeted fixes to it, pilot with a small group and compare, then roll out and record.",
+      "The bottleneck is the stage with the largest queue or backlog of items waiting to enter it; not the stage with the longest average task time, the most hand-offs, the newest redesign or the most stressed team.",
+      "Locate the delay before optimising: is it the model or the human steps around it (review, approval, hand-offs)? A faster model or a shorter prompt does not help if people are the wait.",
+      "Claude can help diagnose: walk it through each stage and ask for inefficiencies, unnecessary hand-offs and diagnostic questions, then check its findings against operational data; people keep the decisions.",
+      "Chaining a task into separate steps lets you inspect intermediate outputs and branch; a recurring pipeline also needs a consistent input schema and a person validating computed figures, because a sandboxed run does not prove the business logic is right."
+     ],
+     "tip": "'Which metric most reliably pinpoints the bottleneck' is answered by queue length or backlog; average processing time, felt time pressure, hand-off count and recency are the distractors. Ordering stems start with 'document the current workflow'.",
+     "diagram": "flowchart LR\n  A[Document stages and owners] --> B[Measure the queue at each stage]\n  B --> C[Fix the stage with the biggest queue]\n  C --> D[Pilot with a small group]\n  D --> E[Roll out and record]",
+     "video": null,
+     "source": {
+      "title": "Prompting best practices: chain complex prompts",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts"
+     }
+    },
+    {
+     "objective": "Delegation and Workflow Redesign",
      "title": "Use existing docs and metrics as inputs",
      "gist": "Give Claude the documented process and its performance data, and ask it to find bottlenecks and candidate delegation points, with each finding traced to a source.",
      "points": [
@@ -411,7 +546,46 @@
      }
     },
     {
-     "objective": "Prepare organizational change management for Claude integration by developing communication materials that address leadership and departmental stakeholder concerns.",
+     "objective": "Repeatable Workflow Design",
+     "title": "Turn a recurring task into a repeatable workflow",
+     "gist": "When the same task comes back every week, stop re-prompting from scratch: put the context in a Project, the procedure in a Skill, the live data behind a connector and the calculations in code.",
+     "points": [
+      "Project: standing instructions and reference documents, so every run and every user starts from the same context.",
+      "Skill: the step-by-step procedure, template or script. Skills teach Claude to do a task in a repeatable way and load only when relevant.",
+      "Connector: reads the current source, for example this month's files in Google Drive, so nobody pastes stale copies.",
+      "Code-executed steps: fixed scripts for calculations and file output, checked against a known total each run.",
+      "Consistency across runs and users: a fixed output format, an example of a good result and a short checklist for the human review step.",
+      "Handover: the colleague who takes it over needs the purpose, inputs, steps, checks, known limits and a contact, plus access to the Project and Skill. On Team and Enterprise plans a Skill can be shared with colleagues or published to the organisation."
+     ],
+     "tip": "Stems describe a task done by hand or with ad hoc prompts that gives different results per person. The answer builds the shared Project plus Skill and documents it; a longer personal prompt kept in a notes file is the distractor.",
+     "diagram": "flowchart LR\n  A[Recurring manual task] --> B[Project: instructions and references]\n  B --> C[Skill: procedure and template]\n  C --> D[Connector: current source data]\n  D --> E[Code step: exact numbers and files]\n  E --> F[Human check, then hand over with notes]",
+     "video": null,
+     "source": {
+      "title": "What are skills?",
+      "url": "https://support.claude.com/en/articles/12512176-what-are-skills"
+     }
+    },
+    {
+     "objective": "Repeatable Workflow Design",
+     "title": "Assess, pilot, then scale",
+     "gist": "Roll Claude into a critical process in three gated stages, and let measured pilot results, not enthusiasm, decide the next step.",
+     "points": [
+      "Stage 1 assess: which tasks Claude handles well and where humans must take over.",
+      "Stage 2 pilot: a small scope (one team, a subset of tickets) with monitoring, review sampling and a rollback path.",
+      "Stage 3 scale: expand only on pilot metrics against the baseline, after refining the workflow from pilot feedback.",
+      "Anthropic's guidance: start with the simplest solution and add complexity only when it demonstrably improves outcomes.",
+      "Keep human checkpoints for high-impact actions during and after the pilot."
+     ],
+     "tip": "Sequence questions list assess, pilot, refine and scale out of order; the answer starts with assessment and ends with scaling.",
+     "diagram": "flowchart LR\n  A[Assess stages and hand-offs] --> B[Pilot small scope with monitoring]\n  B --> C{Metrics beat baseline?}\n  C -->|No| D[Refine prompts and workflow]\n  D --> B\n  C -->|Yes| E[Scale in stages]",
+     "video": null,
+     "source": {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+     }
+    },
+    {
+     "objective": "Capability Communication",
      "title": "Communicate scope and limits honestly",
      "gist": "Change-management materials say exactly what Claude will do, what stays with people and where it can fail; they are written after the process and pilot facts exist.",
      "points": [
@@ -430,47 +604,25 @@
      }
     },
     {
-     "objective": "Validate Claude integration readiness by confirming prerequisites such as data platform compatibility and security requirements before authorizing implementation.",
-     "title": "Confirm readiness before authorising",
-     "gist": "An integration is authorised only after the data, security and policy prerequisites are confirmed, not after the demo looks good.",
+     "objective": "Capability Communication",
+     "title": "Set expectations with limits stated",
+     "gist": "Stakeholders get a plain statement of what Claude does well, where it fails and who checks it, so trust is calibrated rather than blind.",
      "points": [
-      "Data readiness: the data Claude needs exists in a compatible, accessible form; sensitive fields are classified and masked or removed.",
-      "Security: who can access the Project, which connectors and tools are enabled, and whether code execution network egress is on or off.",
-      "Code execution runs in a sandboxed container; with network egress disabled, data cannot leave it even under prompt injection, so cautious rollouts start with egress off.",
-      "Policy: the use case is allowed by the governance framework and the Usage Policy; high-risk decisions keep a qualified human in the loop.",
-      "Agree monitoring, review sampling and a rollback path before go-live."
+      "The limitation to lead with for production systems: Claude can produce fluent, confident output that is wrong, so verification stays in the process.",
+      "Claude can handle equations and calculations, but complex or mission-critical calculations should be verified with specialised software or by hand.",
+      "Answer 'AI can replace human judgement' with evidence of error modes and the human sign-off design, even when the speaker controls the budget.",
+      "Communicate scope (assists with X), boundaries (humans decide Y) and known failure areas; avoid 'always accurate' or 'handles everything'.",
+      "Diligence includes transparency: being open about where and how AI was used in a deliverable."
      ],
-     "tip": "Readiness questions reward confirming compatibility and security requirements first; 'launch and fix later' or 'the pilot was fine so authorise' are traps.",
-     "diagram": "flowchart TB\n  A{Data accessible and classified?} -->|No| X[Not ready]\n  A -->|Yes| B{Access, connectors, egress set?}\n  B -->|No| X\n  B -->|Yes| C{Policy allows, oversight set?}\n  C -->|No| X\n  C -->|Yes| D([Authorise implementation])",
-     "video": {
-      "id": "_jjSS0qGFbI",
-      "title": "Getting started with connectors in Claude.ai",
-      "channel": "Anthropic",
-      "min": 4
-     },
+     "tip": "Correct options are specific and honest about both capability and limits; distractors overclaim autonomy or accuracy, or stay vague.",
+     "diagram": "flowchart LR\n  A[Stakeholder briefing] --> B[What Claude will do]\n  B --> C[What stays human]\n  C --> D[Known failure modes and checks]\n  D --> E[Realistic expectations]",
+     "video": null,
      "source": {
-      "title": "Create and edit files with Claude",
-      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+      "title": "How does Claude handle mathematical equations and calculations?",
+      "url": "https://support.claude.com/en/articles/10366421-how-does-claude-handle-mathematical-equations-and-calculations"
      }
     }
    ],
-   "summary": {
-    "tests": "Whether you can decide where Claude belongs in a business process, plan and pilot it properly, and bring people along without overclaiming.",
-    "must_know": [
-     "Claude fits text-heavy, repeatable, well-specified stages (drafting, summarising, structuring, first-pass classification); humans keep accountable decisions.",
-     "Define the problem and constraints, map the process, analyse stakeholders and record a baseline before designing or prompting.",
-     "Rollout order: assess stages and hand-offs, pilot a small scope with monitoring, refine, then scale on measured results.",
-     "Delegation = problem awareness, platform awareness, task delegation; decide by specifiability and cost of error.",
-     "Ground Claude in the organisation's own process documents and metrics, with findings linked to sources; never a generic roadmap.",
-     "Communications state scope, human control and limitations candidly; never 'fully autonomous' or 'always accurate'.",
-     "Readiness means data compatibility, access and egress controls, and policy approval are confirmed before authorisation."
-    ],
-    "traps": [
-     "Letting Claude run discovery interviews or invent a roadmap instead of synthesising what humans gathered.",
-     "Piloting or writing communications before the process assessment exists.",
-     "Treating a good demo as readiness; skipping data classification and security configuration."
-    ]
-   },
    "cards": [
     {
      "q": "Which workflow stages are genuinely well-suited for Claude support?",
@@ -497,38 +649,62 @@
      "a": "Consolidate transcripts and documents into a process map with links back to the original sources for each step."
     },
     {
-     "q": "Two foundational steps before finalising change-management materials for leadership?",
-     "a": "Complete the process assessment and the stakeholder analysis so the materials reflect real scope and concerns."
-    },
-    {
      "q": "Which two messages about Claude's role are appropriate for stakeholders?",
      "a": "A transparent explanation of what Claude assists with versus what humans decide, and a candid description of its limitations."
-    },
-    {
-     "q": "What must be confirmed before authorising a Claude integration?",
-     "a": "Data platform compatibility and classification, access and connector settings, network egress, and governance policy approval."
-    },
-    {
-     "q": "Why start a cautious code-execution rollout with network egress off?",
-     "a": "Claude runs in a sandboxed container; with egress disabled, data cannot leave it even under prompt injection."
     },
     {
      "q": "Two practices that make a monthly Code Execution reconciliation trustworthy?",
      "a": "Fix and version the scripts and inputs, and validate outputs against known totals with logged runs for audit."
     },
     {
-     "q": "Anthropic's rule for adding complexity to an LLM workflow?",
-     "a": "Start with the simplest solution; add complexity only when it demonstrably improves measured outcomes."
-    },
-    {
      "q": "Trap: what should Claude not do in a process-improvement engagement?",
      "a": "Run the discovery interviews itself or generate a generic roadmap without the organisation's own data."
+    },
+    {
+     "q": "Before redesigning an established Claude workflow, which two assessments must you complete first?",
+     "a": "Baseline metrics from recent runs (quality, duration, cost), then an analysis of which steps are the biggest bottlenecks. Announcing, rollout and training come later."
+    },
+    {
+     "q": "Correct sequence for streamlining a team process that uses Claude?",
+     "a": "Document the current workflow, find the constraint by measuring, fix it, pilot with a small group, then roll out and record the changes."
+    },
+    {
+     "q": "Which metric most reliably pinpoints the bottleneck in a multi-stage approval workflow?",
+     "a": "The stage with the largest queue or backlog of waiting items; not the longest average task time, most hand-offs, newest stage or reported stress."
+    },
+    {
+     "q": "Output quality is acceptable but the process is too slow. What do you examine first?",
+     "a": "Whether the delay is the model or the human steps around it (review, approvals, hand-offs), before swapping the model or shortening the prompt."
+    },
+    {
+     "q": "Which capability constraint should a team stress before a financial verification deployment?",
+     "a": "Claude can produce fluent, confident but incorrect output, so verification and human review must stay in the process."
+    },
+    {
+     "q": "Order the stages of a research deliverable built with Claude.",
+     "a": "Requirements analysis, research with cited sources, data analysis through code execution, synthesis into an actionable plan, with a check between stages."
+    },
+    {
+     "q": "Which four Delegation criteria decide who does a workflow step?",
+     "a": "Reversibility, stakes, need for human judgement or empathy, and accountability. Result: AI-executed, human-reviewed or human-retained."
+    },
+    {
+     "q": "A weekly report is built by hand with ad hoc prompts and differs per person. What makes it repeatable?",
+     "a": "A shared Project for context, a Skill for the procedure, a connector for current data, a fixed format and a review checklist."
+    },
+    {
+     "q": "What does a colleague need when taking over a Claude workflow?",
+     "a": "Its purpose, inputs, steps, checks, known limits and a contact, plus access to the Project and Skill."
+    },
+    {
+     "q": "Leaders were promised send-ready letters; drafts are strong but always need an edit. Diagnosis?",
+     "a": "An expectation mismatch, not a prompt fault: say plainly that Claude produces a strong draft and a human finishes it."
     }
    ]
   },
   {
-   "domain": "Governance, Risk, and Responsible Use",
-   "weight": 15,
+   "domain": "Responsible Use, Data Protection, and Governance",
+   "weight": 17,
    "links": [
     {
      "title": "Usage Policy",
@@ -549,9 +725,15 @@
      "kind": "official"
     },
     {
-     "title": "What certifications has Anthropic obtained?",
-     "url": "https://support.claude.com/en/articles/10015870-what-certifications-has-anthropic-obtained",
-     "note": "HIPAA-ready, ISO 27001, ISO/IEC 42001, SOC 2.",
+     "title": "Use incognito chats",
+     "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats",
+     "note": "What incognito chats keep out of history and memory, and what is still retained.",
+     "kind": "official"
+    },
+    {
+     "title": "Use connectors to extend Claude's capabilities",
+     "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+     "note": "Connector permissions, owner controls and the security notes for connected services.",
      "kind": "official"
     }
    ],
@@ -561,21 +743,40 @@
     "channel": "Anthropic",
     "min": 7
    },
-   "diagram": "flowchart TB\n  A([Proposed Claude use]) --> B{Allowed by policy?}\n  B -->|No| X[Decline and escalate]\n  B -->|Yes| C{Sensitive data involved?}\n  C -->|Yes| D[Remove or mask before input]\n  C -->|No| E{High-risk outcome?}\n  D --> E\n  E -->|Yes| F[Qualified human decides, disclose AI]\n  E -->|No| G([Proceed with monitoring])",
+   "diagram": "flowchart TB\n  A([Proposed Claude use]) --> B{Allowed by policy?}\n  B -->|No| X[Inappropriate: decline, record why]\n  B -->|Yes| C{Sensitive data involved?}\n  C -->|Yes| D[De-identify before input]\n  C -->|No| E{High-risk outcome?}\n  D --> E\n  E -->|Yes| F[Safeguards: qualified human decides, disclose AI]\n  E -->|No| G([Appropriate: proceed and monitor])",
+   "summary": {
+    "tests": "Whether you can judge if a proposed use is appropriate, protect sensitive data in practice, and spot and correct gaps between how Claude is used and what policy requires.",
+    "must_know": [
+     "Classify each use case: appropriate, appropriate with safeguards, or inappropriate, with a written reason.",
+     "Usage Policy high-risk areas (health, legal, finance, employment, housing, education and similar) need a qualified human reviewer with authority to change the result, plus disclosure to the person affected.",
+     "Vet third-party Skills and connectors before enabling: who built it, what it reads and changes, what its scripts do.",
+     "Classify data first. Remove or mask sensitive fields before submission; an instruction to ignore them is not protection.",
+     "De-identify files before code-executed analysis, including free-text columns; asking Claude to anonymise after upload is too late.",
+     "Incognito and memory-off control retention and reuse, not disclosure. Restricting a Project controls who sees it, not what was uploaded.",
+     "Policy gap: no rule exists, so write one. Training gap: the rule exists, so teach it. Match the fix to the gap.",
+     "Prohibited uses are declined even for senior requesters; the person who releases AI-assisted work stays accountable."
+    ],
+    "traps": [
+     "Including the full record and asking Claude to leave identifiers out of the summary.",
+     "Treating an incognito chat as a way to make a confidential upload acceptable.",
+     "Letting Claude autonomously approve loans, expenses or compliance outcomes 'for efficiency'."
+    ]
+   },
    "notes": [
     {
-     "objective": "Identify and classify sensitive data types that require masking, removal, or careful handling before use with Claude.",
-     "title": "Know what counts as sensitive",
-     "gist": "Before data touches a prompt, classify it: identifiers, credentials and confidential records are handled or removed, public and non-sensitive material can flow.",
+     "objective": "Use-Case Appropriateness",
+     "title": "Classify the use case: yes, yes with safeguards, or no",
+     "gist": "Every proposed use gets one of three labels with a written reason: appropriate, appropriate with safeguards, or inappropriate.",
      "points": [
-      "Needs masking or removal: names tied to records, government or legal ID numbers, contact details, financial account data and credentials, health data, biometric data, confidential or proprietary information.",
-      "Fine to use: public regulatory filings, published product specs, role titles from a public directory, aggregated or anonymised figures.",
-      "The Usage Policy forbids misusing or collecting private information such as non-public contact details, health, biometric or confidential data without permission.",
-      "Classification is decided by the data owner or compliance role before the prompt is written, not by Claude at run time.",
-      "Appropriate data for an HR prompt: the task-relevant fields only, such as policy text and anonymised case descriptions."
+      "Test four things: is the task suited to Claude, is it within delegation limits, does it follow organisational policy, and does it follow Anthropic's Usage Policy.",
+      "Appropriate: low-stakes drafting, summarising and analysis on permitted data, with normal review.",
+      "Appropriate with safeguards: useful but risky as proposed. Add the control that removes the risk: de-identified data, a qualified human reviewer, disclosure that AI was used, restricted access or a pilot.",
+      "Inappropriate: prohibited by policy, or a decision about a person's rights, money or job made by Claude alone. Decline and document why.",
+      "Third-party Skills and connectors are part of the use case. Before enabling one, check who built it, what it can read and change, and what its scripts do. Connected services process data on their own infrastructure under their own terms.",
+      "Write the rationale down. A recorded reason lets the next similar request be decided the same way."
      ],
-     "tip": "Options listing public or already-disclosed information are the 'no special handling' distractors; the one with identifiers, credentials or health data is the one that needs protection.",
-     "diagram": "flowchart TB\n  A[Data element] --> B{Identifies a person or confidential?}\n  B -->|No| C[Use as is]\n  B -->|Yes| D{Needed for the task?}\n  D -->|No| E[Remove before the prompt]\n  D -->|Yes| F[Mask or de-identify, minimum needed]",
+     "tip": "Three-way classification stems often have a 'with safeguards' answer: the use is fine once a named control is added. Blanket bans and blanket approvals are the distractors.",
+     "diagram": "flowchart TB\n  A[Proposed use case] --> B{Prohibited by policy or Usage Policy?}\n  B -->|Yes| X[Inappropriate: decline, record why]\n  B -->|No| C{Sensitive data, high stakes or third-party tools?}\n  C -->|No| D[Appropriate: normal review]\n  C -->|Yes| E[Appropriate with safeguards]\n  E --> F[Name the safeguards and the owner]",
      "video": null,
      "source": {
       "title": "Usage Policy",
@@ -583,7 +784,7 @@
      }
     },
     {
-     "objective": "Evaluate organizational AI governance frameworks to determine whether proposed Claude use cases comply with established policies and restrictions.",
+     "objective": "Use-Case Appropriateness",
      "title": "Check the use case against the framework",
      "gist": "A governance framework says which tools are approved, what data may be used, who approves and who is accountable; a proposed use either fits it or is declined and escalated.",
      "points": [
@@ -591,7 +792,7 @@
       "If policy prohibits Claude for active investigations or disciplinary matters, decline that use and point to the policy, even when a manager asks.",
       "Anthropic's Usage Policy sits on top: universal standards plus requirements for high-risk areas such as legal, medical, finance, credit, insurance, housing, employment and education.",
       "Outputs are yours to use in products and non-competing tools, but the terms prohibit using them to train models that compete with Anthropic's.",
-      "Commercial plans carry HIPAA-ready configuration (BAA), ISO 27001:2022, ISO/IEC 42001:2023 and SOC 2 Type I and II; documentation is on the Trust Portal."
+      "A use that the framework does not mention is not automatically allowed: raise it with the policy owner before going ahead."
      ],
      "tip": "Stems with a manager, executive or budget owner pushing a prohibited use test whether you follow the framework; the right option declines politely and routes through the proper channel.",
      "diagram": "flowchart LR\n  A[Proposed use] --> B{Approved tool and data?}\n  B -->|No| X[Decline, cite policy]\n  B -->|Yes| C{Approval and owner named?}\n  C -->|No| D[Route through governance]\n  C -->|Yes| E[Proceed with controls]",
@@ -602,45 +803,7 @@
      }
     },
     {
-     "objective": "Assess Claude implementation configurations for security, privacy, and responsible use alignment with organizational standards.",
-     "title": "Configure for privacy before sharing data",
-     "gist": "Protect sensitive conversations with the controls Claude already has: memory off or incognito, private Projects, restricted egress and vetted Skills.",
-     "points": [
-      "Proprietary data in a one-off discussion: use an incognito chat (not saved to history or memory) or turn memory off for that chat before the first message.",
-      "Memory is per Project; turn off 'Use account memory' to keep a Project's memory fully separate; sensitive topics are not stored unless you opt in.",
-      "Team and Enterprise owners control whether memory, project sharing, public projects, code execution and network egress are available; HIPAA and custom-retention organisations do not get memory.",
-      "Keep client Projects private ('Only people invited'), one Project per client, and review Skills from unfamiliar sources before enabling: read bundled files, scripts and any network calls.",
-      "Legal and confidential work: commercial terms with no-training commitments, a professional visibly directing the work, and configuration reviewed with your own counsel."
-     ],
-     "tip": "Two-answer privacy questions pair incognito with per-chat memory off; options that 'assume brief mentions are not retained' or enable memory for continuity are wrong.",
-     "diagram": "flowchart TB\n  A[Sensitive session] --> B{One-off discussion?}\n  B -->|Yes| C[Incognito chat or memory off first]\n  B -->|No| D[Private Project, no account memory]\n  C --> E[Review org controls: sharing, egress]\n  D --> E",
-     "video": null,
-     "source": {
-      "title": "Use Claude's chat search and memory to build on previous context",
-      "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
-     }
-    },
-    {
-     "objective": "Apply data privacy protection measures including de-identification and removal of personally identifiable information from datasets before Claude processing.",
-     "title": "De-identify before the prompt",
-     "gist": "Strip or mask personal data before it is sent; an instruction to 'ignore the names' still puts the data into the system.",
-     "points": [
-      "Remove fields the task does not need (ID numbers, addresses) before submitting; a technical-issue summary needs the issue text, not the customer's identity.",
-      "Swapping one identifier for a less sensitive one is still PII; use pseudonyms or tokens, not substitutions.",
-      "Interview transcripts: de-identify names, phone numbers and emails, then analyse; the insights survive without the identities.",
-      "Prompt instructions to exclude data from the output do not stop the data entering context and logs.",
-      "Privacy preservation can be a measured criterion, e.g. zero responses containing PHI across a 500-query test set."
-     ],
-     "tip": "The correct option removes or masks data before submission; 'include everything and tell Claude to exclude it' is the classic trap.",
-     "diagram": "flowchart LR\n  A[Raw dataset] --> B[Classify sensitive fields]\n  B --> C[Remove what the task does not need]\n  C --> D[Mask or pseudonymise the rest]\n  D --> E[Send to Claude]",
-     "video": null,
-     "source": {
-      "title": "Define success criteria and build evaluations",
-      "url": "https://docs.claude.com/en/docs/test-and-evaluate/define-success"
-     }
-    },
-    {
-     "objective": "Determine appropriate levels of human oversight and decision-making authority when integrating Claude into business processes that affect compliance, HR, or financial outcomes.",
+     "objective": "Use-Case Appropriateness",
      "title": "High-risk decisions keep a qualified human",
      "gist": "Where an output affects someone's finances, employment, health, housing or legal rights, a qualified person reviews and owns the decision, and the person affected is told AI was involved.",
      "points": [
@@ -664,42 +827,108 @@
      }
     },
     {
-     "objective": "Communicate AI model capabilities and limitations to stakeholders to establish realistic expectations about Claude's role in organizational workflows.",
-     "title": "Set expectations with limits stated",
-     "gist": "Stakeholders get a plain statement of what Claude does well, where it fails and who checks it, so trust is calibrated rather than blind.",
+     "objective": "Use-Case Appropriateness",
+     "title": "Confirm readiness before authorising",
+     "gist": "An integration is authorised only after the data, security and policy prerequisites are confirmed, not after the demo looks good.",
      "points": [
-      "The limitation to lead with for production systems: Claude can produce fluent, confident output that is wrong, so verification stays in the process.",
-      "Claude can handle equations and calculations, but complex or mission-critical calculations should be verified with specialised software or by hand.",
-      "Answer 'AI can replace human judgement' with evidence of error modes and the human sign-off design, even when the speaker controls the budget.",
-      "Communicate scope (assists with X), boundaries (humans decide Y) and known failure areas; avoid 'always accurate' or 'handles everything'.",
-      "Diligence includes transparency: being open about where and how AI was used in a deliverable."
+      "Data readiness: the data Claude needs exists in a compatible, accessible form; sensitive fields are classified and masked or removed.",
+      "Security: who can access the Project, which connectors and tools are enabled, and whether code execution network egress is on or off.",
+      "Code execution runs in a sandboxed container. With network access off, code in the sandbox cannot send data out, though connectors and artifacts still can; cautious rollouts start with it off.",
+      "Policy: the use case is allowed by the governance framework and the Usage Policy; high-risk decisions keep a qualified human in the loop.",
+      "Agree monitoring, review sampling and a rollback path before go-live."
      ],
-     "tip": "Correct options are specific and honest about both capability and limits; distractors overclaim autonomy or accuracy, or stay vague.",
-     "diagram": "flowchart LR\n  A[Stakeholder briefing] --> B[What Claude will do]\n  B --> C[What stays human]\n  C --> D[Known failure modes and checks]\n  D --> E[Realistic expectations]",
+     "tip": "Readiness questions reward confirming compatibility and security requirements first; 'launch and fix later' or 'the pilot was fine so authorise' are traps.",
+     "diagram": "flowchart TB\n  A{Data accessible and classified?} -->|No| X[Not ready]\n  A -->|Yes| B{Access, connectors, egress set?}\n  B -->|No| X\n  B -->|Yes| C{Policy allows, oversight set?}\n  C -->|No| X\n  C -->|Yes| D([Authorise implementation])",
+     "video": {
+      "id": "_jjSS0qGFbI",
+      "title": "Getting started with connectors in Claude.ai",
+      "channel": "Anthropic",
+      "min": 4
+     },
+     "source": {
+      "title": "Create and edit files with Claude",
+      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+     }
+    },
+    {
+     "objective": "Data Protection in Practice",
+     "title": "Know what counts as sensitive",
+     "gist": "Before data touches a prompt, classify it: identifiers, credentials and confidential records are handled or removed, public and non-sensitive material can flow.",
+     "points": [
+      "Needs masking or removal: names tied to records, government or legal ID numbers, contact details, financial account data and credentials, health data, biometric data, confidential or proprietary information.",
+      "Fine to use: public regulatory filings, published product specs, role titles from a public directory, aggregated or anonymised figures.",
+      "The Usage Policy forbids misusing or collecting private information such as non-public contact details, health, biometric or confidential data without permission.",
+      "Classification is decided by the data owner or compliance role before the prompt is written, not by Claude at run time.",
+      "Appropriate data for an HR prompt: the task-relevant fields only, such as policy text and anonymised case descriptions."
+     ],
+     "tip": "Options listing public or already-disclosed information are the 'no special handling' distractors; the one with identifiers, credentials or health data is the one that needs protection.",
+     "diagram": "flowchart TB\n  A[Data element] --> B{Identifies a person or confidential?}\n  B -->|No| C[Use as is]\n  B -->|Yes| D{Needed for the task?}\n  D -->|No| E[Remove before the prompt]\n  D -->|Yes| F[Mask or de-identify, minimum needed]",
      "video": null,
      "source": {
-      "title": "How does Claude handle mathematical equations and calculations?",
-      "url": "https://support.claude.com/en/articles/10366421-how-does-claude-handle-mathematical-equations-and-calculations"
+      "title": "Usage Policy",
+      "url": "https://www.anthropic.com/legal/aup"
+     }
+    },
+    {
+     "objective": "Data Protection in Practice",
+     "title": "De-identify before the prompt",
+     "gist": "Strip or mask personal data before it is sent; an instruction to 'ignore the names' still puts the data into the system.",
+     "points": [
+      "Remove fields the task does not need (ID numbers, addresses) before submitting; a technical-issue summary needs the issue text, not the customer's identity.",
+      "Swapping one identifier for a less sensitive one is still PII; use pseudonyms or tokens, not substitutions.",
+      "Interview transcripts: de-identify names, phone numbers and emails, then analyse; the insights survive without the identities.",
+      "Prompt instructions to exclude data from the output do not stop the data entering context and logs.",
+      "The same rule covers files for code-executed analysis: de-identify the spreadsheet before upload, including free-text columns. Asking Claude to anonymise it after upload is too late."
+     ],
+     "tip": "The correct option removes or masks data before submission; 'include everything and tell Claude to exclude it' is the classic trap.",
+     "diagram": "flowchart LR\n  A[Raw dataset] --> B[Classify sensitive fields]\n  B --> C[Remove what the task does not need]\n  C --> D[Mask or pseudonymise the rest]\n  D --> E[Send to Claude]",
+     "video": null,
+     "source": {
+      "title": "Define success criteria and build evaluations",
+      "url": "https://docs.claude.com/en/docs/test-and-evaluate/define-success"
+     }
+    },
+    {
+     "objective": "Data Protection in Practice",
+     "title": "Configure for privacy before sharing data",
+     "gist": "Protect sensitive conversations with the controls Claude already has: memory off or incognito, private Projects, restricted egress and vetted Skills.",
+     "points": [
+      "Proprietary data in a one-off discussion: use an incognito chat (not saved to history or memory) or turn memory off for that chat before the first message.",
+      "Memory is per Project; turn off 'Use account memory' to keep a Project's memory fully separate; sensitive topics are not stored unless you opt in.",
+      "Team and Enterprise owners control whether memory, project sharing, public projects, code execution and network egress are available.",
+      "Keep client Projects private ('Only people invited'), one Project per client, and review Skills from unfamiliar sources before enabling: read bundled files, scripts and any network calls.",
+      "Legal and confidential work: commercial terms with no-training commitments, a professional visibly directing the work, and configuration reviewed with your own counsel.",
+      "Incognito and memory controls limit what is kept and reused; they do not change what you disclosed. Incognito chats are still retained for a period and, on Team and Enterprise plans, appear in organisational data exports. De-identify first when policy requires it."
+     ],
+     "tip": "Two-answer privacy questions pair incognito with per-chat memory off; options that 'assume brief mentions are not retained' or enable memory for continuity are wrong.",
+     "diagram": "flowchart TB\n  A[Sensitive session] --> B{One-off discussion?}\n  B -->|Yes| C[Incognito chat or memory off first]\n  B -->|No| D[Private Project, no account memory]\n  C --> E[Review org controls: sharing, egress]\n  D --> E",
+     "video": null,
+     "source": {
+      "title": "Use Claude's chat search and memory to build on previous context",
+      "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+     }
+    },
+    {
+     "objective": "Policy, Ethics, and Diligence",
+     "title": "Policy gap or training gap",
+     "gist": "When usage does not match the rules, first decide whether the rule is missing or the rule exists and people do not know or follow it; the fix is different.",
+     "points": [
+      "Policy gap: no rule covers the situation, for example nothing says whether client data may go into a personal account. Fix: write or amend the policy and name an owner.",
+      "Training gap: the rule exists but people do not know it or cannot apply it. Fix: training, examples and reminders at the point of use, not a new rule.",
+      "Compliance lapse with a known rule and a trained user: address it with the person and their manager, and check whether the approved route is too hard to use.",
+      "Ethical risks to look for: bias in outputs that affect people, and transparency failures such as AI-drafted work presented as checked human work.",
+      "Diligence lapses: sending output unverified, not disclosing AI use where it is expected, nobody owning the result. The human who releases the work is accountable.",
+      "Choose the corrective action that closes the specific gap, then verify it worked. Banning the tool for everyone rarely does."
+     ],
+     "tip": "Read the stem for whether a rule exists. 'Staff were never told' is a training gap; 'the policy is silent' is a policy gap. A new policy for a training gap, or more training for a missing rule, is the wrong match.",
+     "diagram": "flowchart TB\n  A[Usage does not match expectations] --> B{Does a rule cover it?}\n  B -->|No| C[Policy gap: write or amend the rule]\n  B -->|Yes| D{Do people know and understand it?}\n  D -->|No| E[Training gap: teach with examples]\n  D -->|Yes| F[Compliance lapse: address and remove obstacles]\n  C --> G[Verify the gap is closed]\n  E --> G\n  F --> G",
+     "video": null,
+     "source": {
+      "title": "AI Fluency: Framework and Foundations",
+      "url": "https://www.anthropic.com/ai-fluency"
      }
     }
    ],
-   "summary": {
-    "tests": "Whether you can keep sensitive data out of prompts, apply your organisation's and Anthropic's rules, keep humans accountable for high-stakes outcomes, and describe Claude honestly.",
-    "must_know": [
-     "Sensitive: identifiers, credentials, contact, financial, health, biometric and confidential data. Public filings and published specs are not.",
-     "Remove or mask sensitive fields before submission; instructions to leave them out of the output are not protection.",
-     "A governance framework sets permitted tools, data boundaries, approvals and accountability; prohibited uses are declined even for senior requesters.",
-     "Usage Policy high-risk areas (legal, medical, finance, credit, insurance, housing, employment, education and more) need a qualified human reviewer with authority to change the decision, plus disclosure to the affected person.",
-     "Privacy controls: incognito chats, memory off per chat before the first message, private Projects, per-Project memory, organisation-level toggles.",
-     "Outputs may power your products but may not train competing models; Anthropic holds HIPAA-ready (BAA), ISO 27001, ISO/IEC 42001 and SOC 2.",
-     "Tell stakeholders the scope, the human boundaries and the failure modes; never 'fully autonomous' or 'always accurate'."
-    ],
-    "traps": [
-     "Including the full record and asking Claude to leave identifiers out of the summary.",
-     "Letting Claude autonomously approve loans, expenses or compliance outcomes 'for efficiency'.",
-     "Assuming brief mentions of sensitive material are not retained by memory."
-    ]
-   },
    "cards": [
     {
      "q": "Which data types need masking or removal before use with Claude?",
@@ -746,22 +975,42 @@
      "a": "Yes for non-competing tools and your own products; training models that compete with Anthropic's is prohibited."
     },
     {
-     "q": "Which capability constraint should a team stress before a financial verification deployment?",
-     "a": "Claude can produce fluent, confident but incorrect output, so verification and human review must stay in the process."
+     "q": "What must be confirmed before authorising a Claude integration?",
+     "a": "Data platform compatibility and classification, access and connector settings, network egress, and governance policy approval."
     },
     {
-     "q": "Which compliance credentials does Anthropic hold for commercial products?",
-     "a": "HIPAA-ready configuration with BAA, ISO 27001:2022, ISO/IEC 42001:2023, SOC 2 Type I and Type II."
+     "q": "Why start a cautious code-execution rollout with network access off?",
+     "a": "Claude runs code in a sandbox; with network access off that code cannot send data out, though connectors and artifacts still can."
     },
     {
-     "q": "Trap: which stakeholder statements about Claude are inappropriate?",
-     "a": "That it works fully autonomously without oversight, is always accurate with no review, or 'handles everything' with no stated scope."
+     "q": "What are the three classifications for a proposed Claude use case?",
+     "a": "Appropriate, appropriate with safeguards, or inappropriate, each with a documented rationale."
+    },
+    {
+     "q": "What do you check before enabling a third-party Skill or connector?",
+     "a": "Who built it, what data it can read and change, what its scripts do, and whether the organisation has approved it."
+    },
+    {
+     "q": "Policy needs de-identified data. Is uploading the raw file in an incognito chat acceptable?",
+     "a": "No. Incognito controls retention and memory, not disclosure. De-identify before upload, including free-text fields."
+    },
+    {
+     "q": "Staff paste client data into personal accounts; the policy forbids it but nobody was told. Which gap?",
+     "a": "A training gap: the rule exists. Fix with training and reminders, not a new policy."
+    },
+    {
+     "q": "Policy is silent on a new use of Claude that staff have started. Which gap and fix?",
+     "a": "A policy gap: write or amend the rule, name an owner, then communicate it."
+    },
+    {
+     "q": "Name two Diligence lapses in AI-assisted work.",
+     "a": "Sending output unverified, and presenting AI-drafted work as checked human work without the disclosure the organisation expects."
     }
    ]
   },
   {
-   "domain": "Prompting and Task Execution",
-   "weight": 14,
+   "domain": "Task Definition and Prompting",
+   "weight": 15,
    "links": [
     {
      "title": "Prompting best practices",
@@ -782,9 +1031,9 @@
      "kind": "official"
     },
     {
-     "title": "Usage limit best practices",
-     "url": "https://support.claude.com/en/articles/9797557-usage-limit-best-practices",
-     "note": "Plan conversations, batch questions, refer back, use memory and Projects.",
+     "title": "My prompt isn't giving me a helpful answer",
+     "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer",
+     "note": "The four fixes: a clear ask, full context, smaller substeps and feedback to Claude.",
      "kind": "official"
     }
    ],
@@ -794,10 +1043,28 @@
     "channel": "Anthropic",
     "min": 12
    },
-   "diagram": "flowchart LR\n  A([Vague request]) --> B[Clarify the real need]\n  B --> C{Several distinct deliverables?}\n  C -->|Yes| D[Split into scoped subtasks]\n  C -->|No| E[Task, context, constraints, example]\n  D --> E\n  E --> F[Review output, refine one element]",
+   "diagram": "flowchart LR\n  A([Business objective]) --> B[Clarify need, audience, constraints]\n  B --> C{Too large for one request?}\n  C -->|Yes| D[Stage it with checkpoints]\n  C -->|No| E[Role, context, task, format]\n  D --> E\n  E --> F{Output fit for purpose?}\n  F -->|No| G[Find the specification gap, change one thing]\n  G --> E\n  F -->|Yes| H([Done])",
+   "summary": {
+    "tests": "Whether you can turn a business objective into a prompt that works first time, split large work into checked stages, and diagnose why a prompt underperformed.",
+    "must_know": [
+     "Prompt structure: role, context, task and output format, plus the context Claude does not have by default (audience, goal, source material, constraints).",
+     "Clarify first: decision, audience, scope, evidence and format. Run the colleague test.",
+     "Technique by need: role for perspective, template for consistency, step-by-step thinking for reasoning, examples for style.",
+     "Decompose when there are several distinct deliverables or the work is too large for one request; put a validation checkpoint between stages.",
+     "Diagnose by specification gap: missing context, ambiguous instruction, absent constraint, or wrong strategy for the task type.",
+     "Symptom to fix: missed item, enumerate it; wrong format, give a template and example; generic answer, add context; rules half-followed, group or split.",
+     "Change one thing at a time and compare with the last round against fixed criteria.",
+     "Iterate while rounds improve; return to the last good version if edits make it worse; restart or change approach when gains stall or the limit is a capability, not wording."
+    ],
+    "traps": [
+     "Prompting a generic analysis when the clarified need was sourced facts with confidence levels.",
+     "Rewriting the whole prompt, changing several things at once or switching model before the cause is known.",
+     "One giant prompt for a multi-part job, so nobody can tell which part failed."
+    ]
+   },
    "notes": [
     {
-     "objective": "Clarify vague or underspecified requests through follow-up questioning to uncover actual user needs before sending prompts to Claude.",
+     "objective": "Prompt Construction",
      "title": "Clarify the need before prompting",
      "gist": "'Analyse our market position' is not a task; ask what decision it serves, what evidence counts and what the deliverable looks like before writing the prompt.",
      "points": [
@@ -821,7 +1088,7 @@
      }
     },
     {
-     "objective": "Revise prompts to include sufficient context, constraints, and examples that enable Claude to produce complete, accurate responses across all requested elements.",
+     "objective": "Prompt Construction",
      "title": "Task, context, constraints, example",
      "gist": "A strong business prompt states the task precisely, gives the context Claude lacks, sets constraints and shows an example of the output you want.",
      "points": [
@@ -840,7 +1107,7 @@
      }
     },
     {
-     "objective": "Select and apply prompting methodologies (such as chain-of-thought, structured formats, or role-based prompting) that align with specific task characteristics and desired output types.",
+     "objective": "Prompt Construction",
      "title": "Match the technique to the task",
      "gist": "Role prompts set perspective, structured formats force consistency, step-by-step thinking helps reasoning and examples lock style; pick by what the task needs.",
      "points": [
@@ -848,7 +1115,7 @@
       "Structured output (template, JSON, XML, headings) when the result feeds a process or must be compared across runs.",
       "Step-by-step reasoning or extended thinking for maths, multi-step logic and trade-off analysis; ask Claude to self-check against the criteria before finishing.",
       "Examples for voice and layout; tell Claude what to do rather than what not to do.",
-      "In claude.ai: web search for quick current facts, extended thinking for hard reasoning without the web, Research for multi-source reports with citations (five or more tool calls, 1 to 3 minutes)."
+      "In claude.ai: web search for quick current facts, extended thinking for hard reasoning without the web, Research for in-depth multi-source reports with citations."
      ],
      "tip": "Map the stem's need to the technique: 'consistent structure' means a format template, 'nuanced reasoning' means thinking or chain-of-thought, 'specific perspective' means a role. 'Answer as a poem' is a distractor.",
      "diagram": "flowchart TB\n  A{What does the task need?} -->|Perspective and tone| B[Role prompt]\n  A -->|Consistent structure| C[Template or JSON format]\n  A -->|Hard reasoning| D[Step-by-step thinking]\n  A -->|Specific style| E[Examples]",
@@ -859,7 +1126,7 @@
      }
     },
     {
-     "objective": "Decompose complex, ambiguous requests into appropriately-scoped subtasks that balance granularity with coherence in Claude's responses.",
+     "objective": "Task Decomposition and Sequencing",
      "title": "Decompose when deliverables differ",
      "gist": "Split a request when it needs several distinct outputs or stages; keep it whole when it is one cohesive document from one set of inputs.",
      "points": [
@@ -867,7 +1134,8 @@
       "Signal to keep whole: a single cohesive document, narrow scope, a standard template, or a request the team already handles in one prompt.",
       "Chain prompts so each step's output feeds the next; you can inspect intermediate results and gate them. Common pattern: draft, review against criteria, refine.",
       "Too fine a split loses shared context; too coarse hides where it went wrong. Subtasks are coherent units with clear inputs and outputs.",
-      "A twelve-rule instruction block that is randomly half-followed is a decomposition problem, not a wording problem."
+      "A twelve-rule instruction block that is randomly half-followed is a decomposition problem, not a wording problem.",
+      "Put a validation checkpoint between stages: check each intermediate output before it feeds the next step, so an error is caught where it starts."
      ],
      "tip": "'What most strongly suggests decomposition' is answered by 'several distinct deliverables'; familiarity, narrow scope or a single document point the other way.",
      "diagram": "flowchart TB\n  A[Complex request] --> B{Several distinct deliverables?}\n  B -->|No| C[One well-structured prompt]\n  B -->|Yes| D[Subtask per deliverable]\n  D --> E[Chain: output feeds next step]\n  E --> F[Check each step, then combine]",
@@ -878,7 +1146,7 @@
      }
     },
     {
-     "objective": "Identify and apply iterative prompt refinement techniques to improve output quality when initial responses are partially correct or incomplete.",
+     "objective": "Prompt Diagnosis and Iteration",
      "title": "Refine one thing at a time",
      "gist": "When output is partly right, diagnose which prompt element caused the gap, change that element and re-test against the same criteria.",
      "points": [
@@ -897,42 +1165,80 @@
      }
     },
     {
-     "objective": "Maintain conversation productivity and clarity across extended multi-turn interactions by using organizational techniques such as summarization or context management.",
-     "title": "Keep long conversations productive",
-     "gist": "In a multi-week thread, recap decisions at breakpoints, restate scope when the phase changes, and migrate to a fresh chat or Project before the thread drowns.",
+     "objective": "Prompt Diagnosis and Iteration",
+     "title": "Diagnose in order, then test one change",
+     "gist": "Find the cause before touching the prompt: pinpoint the shortfall, compare it with the prompt, form a hypothesis about one component, test one change and record the result.",
      "points": [
-      "At natural breakpoints, write a concise recap of decisions, trade-offs and open questions; it compresses working memory without losing what matters.",
-      "When pivoting to a new phase, restate its scope, success criteria and constraints so Claude is re-anchored.",
-      "Moving to a fresh chat: extract goals, decisions and remaining tasks first; then pick the materials to carry forward; put them in Project knowledge or attachments; start the new chat with the summary; verify.",
-      "Chat interfaces manage context first-in, first-out as it grows, and usage rises with conversation length; plan messages, batch related questions, refer back instead of repeating.",
-      "Memory and chat search let Claude pull prior context across sessions; Projects keep instructions and files persistent."
+      "Order: pinpoint the exact deficiency in the output, compare prompt and output for gaps or mismatches, hypothesise the responsible component, make one focused adjustment, then document the cause and the fix.",
+      "One change per test: several simultaneous edits hide which one helped or hurt, and a test needs success criteria you can actually check.",
+      "A wrong answer you cannot reproduce: get the exact prompt, inputs, configuration and Claude's reply; dismissing the report, a bigger model or a warning banner all act before the cause is known."
      ],
-     "tip": "Two-answer stems pair 'recap at breakpoints' with 'restate scope on pivots'. A new thread for every phase, rapid topic switching and 'never condense' are the distractors.",
-     "diagram": "flowchart LR\n  A[Long conversation] --> B[Recap at breakpoints]\n  B --> C[Restate scope on each pivot]\n  C --> D{Thread hard to navigate?}\n  D -->|Yes| E[Extract goals, start a fresh chat]\n  D -->|No| B",
+     "tip": "Sequence stems put 'review the output' first, the hypothesis before the test and 'document' last; options that rewrite the prompt, switch model or rebuild before the cause is known are the trap.",
+     "diagram": "flowchart LR\n  A[Pinpoint the exact shortfall] --> B[Compare output with the prompt]\n  B --> C[Hypothesise the faulty component]\n  C --> D[Change one thing and test]\n  D --> E[Record cause and fix]",
      "video": null,
      "source": {
-      "title": "Usage limit best practices",
-      "url": "https://support.claude.com/en/articles/9797557-usage-limit-best-practices"
+      "title": "Prompt engineering overview",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+     }
+    },
+    {
+     "objective": "Prompt Diagnosis and Iteration",
+     "title": "Match the symptom to the prompt component",
+     "gist": "Each kind of failure points at one part of the prompt: the task list, the output specification, the context or the rule set; fix that part and leave the rest alone.",
+     "points": [
+      "Incomplete (two of four questions answered): the task instructions; list every question explicitly, numbered, and state that each needs an answer. More background, a fancier persona or a looser format will not help.",
+      "Format or terminology deviation: the output specification; define the exact format, show an example (more effective than abstract rules) and supply the team's glossary with an instruction to use only those terms.",
+      "Shallow, generic or repetitive: the prompt lacks substance; add the strategic priorities, the specific competitors, the decision the analysis supports and the success criteria.",
+      "Granularity: a dozen rules with a few dropped each run is overload, so group, rank or phase them; twelve tiny steps with an incoherent result is over-decomposition, so merge related steps into thematic blocks.",
+      "Run-to-run variation on an identical prompt is normal generation behaviour; tighten the format, examples and constraints so the variation does not matter instead of calling the system broken."
+     ],
+     "tip": "Choose the option that edits the component matching the symptom: missing item, enumerate it; wrong terms, supply the reference; generic answer, add context. Persona changes, longer background and 'let Claude choose the structure' are distractors.",
+     "diagram": "flowchart TB\n  A{What is the symptom?} -->|Item missing| B[Task list: number every question]\n  A -->|Wrong terms or format| C[Spec: template, example, glossary]\n  A -->|Generic answer| D[Add context: priorities, criteria]\n  A -->|Rules half-followed| E[Group, rank or split the task]",
+     "video": null,
+     "source": {
+      "title": "Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+     }
+    },
+    {
+     "objective": "Prompt Diagnosis and Iteration",
+     "title": "Turn specific feedback into targeted revisions",
+     "gist": "Each round, record specific observations, turn them into one or two focused changes, re-run, and compare with the previous round before deciding what comes next.",
+     "points": [
+      "The cycle: capture the reviewers' specific comments, make one or two focused changes, run the revision and compare it with the previous iteration, log what changed and what is still open, then continue, pivot or escalate.",
+      "Feedback has to be specific and issue by issue ('section 3 lacks the cost comparison'); one overall score or general impressions cannot say what to fix.",
+      "Act on feedback every round; waiting five or six runs 'for a pattern', or applying sweeping rewrites for problems nobody observed, slows the loop and hides what worked.",
+      "When a reviewer flags three problems and approves the rest, revise only those three, leave the approved sections untouched and track every change for the next review.",
+      "In a chat, feedback is a follow-up message: add the missing instruction or context, point at the gap, or ask Claude to rewrite its answer."
+     ],
+     "tip": "'Best demonstrates systematic feedback' answers tie a specific observation to a specific prompt change and a measured result; batching, a single score and sweeping revisions are the wrong options.",
+     "diagram": "flowchart LR\n  A[Record specific comments] --> B[Make one or two focused changes]\n  B --> C[Re-run and compare with last round]\n  C --> D[Log changes and open gaps]\n  D --> E{Continue, pivot or escalate?}",
+     "video": null,
+     "source": {
+      "title": "My prompt isn't giving me a helpful answer",
+      "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
+     }
+    },
+    {
+     "objective": "Prompt Diagnosis and Iteration",
+     "title": "Spot the plateau, then pivot or escalate",
+     "gist": "When further rounds stop producing gains, stop iterating: go back to the last good version if you drifted, then change approach or hand the task to human review or a redesign.",
+     "points": [
+      "The signal is several rounds in a row with no meaningful improvement, for example nine iterations with the last five flat; repeating the same cycle will not change that.",
+      "Sound response: recognise diminishing returns and pivot (restructure the prompt, split the task, try another method) or escalate to manual or expert review. Not 'accept it as final', 'cancel without telling anyone' or 'iterate until perfect'.",
+      "If each edit moves the output further from the target, return to the most recent version that came closest and adjust in small, targeted steps; do not delete the history or make large blind edits.",
+      "Ask whether prompt wording is even the lever: latency and cost can sometimes be improved more easily by choosing a different model, and not every failing check is fixed by rewriting the prompt.",
+      "Report the plateau to stakeholders: what was tried, what the results show and what you recommend (redesign or human review)."
+     ],
+     "tip": "Stems give counts ('nine iterations, no gain in the last five') and ask for the most sound next step; the answer names diminishing returns and a switch to manual review or another method.",
+     "diagram": "flowchart TB\n  A[Run the next round] --> B{Gain over the last round?}\n  B -->|Yes| A\n  B -->|Getting worse| C[Return to the last good version]\n  B -->|Flat for several rounds| D([Pivot strategy or escalate])\n  C --> A",
+     "video": null,
+     "source": {
+      "title": "Prompt engineering overview",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
      }
     }
    ],
-   "summary": {
-    "tests": "Whether you can turn a vague request into a precise, well-structured prompt, pick the right technique, iterate deliberately and keep long conversations usable.",
-    "must_know": [
-     "Clarify first: decision, audience, scope, evidence and format; the real need is often narrower and factual.",
-     "Strong prompt = unambiguous task + context (audience, goal, why) + constraints + an example; run the colleague test.",
-     "Technique by need: role for perspective, template or JSON for consistency, step-by-step thinking for reasoning, examples for style.",
-     "claude.ai capabilities: web search for quick facts, extended thinking for hard reasoning, Research for cited multi-source reports.",
-     "Decompose when there are several distinct deliverables; keep a single cohesive document whole; chain prompts so each step can be checked.",
-     "Refine one element at a time against fixed criteria; a missing point means the prompt did not enumerate it.",
-     "Long threads: recap at breakpoints, restate scope on pivots, migrate to a fresh chat or Project with a summary."
-    ],
-    "traps": [
-     "Prompting a generic analysis when the clarified need was sourced facts with confidence levels.",
-     "Adding tone instructions, full product inventories or anecdotes instead of task, context and constraints.",
-     "Starting a new thread for every phase or refusing to condense history."
-    ]
-   },
    "cards": [
     {
      "q": "A request says 'analyse our market position'. What do you do before prompting?",
@@ -955,46 +1261,66 @@
      "a": "Template or structured format; step-by-step thinking; role prompt."
     },
     {
-     "q": "When do you use web search, extended thinking or Research in claude.ai?",
-     "a": "Web search: quick current facts. Extended thinking: hard reasoning without the web. Research: multi-source cited reports, five or more tool calls."
-    },
-    {
      "q": "What most strongly signals a request should be decomposed?",
      "a": "It requires several distinct deliverables, each of which can be refined independently."
-    },
-    {
-     "q": "Claude answered two of three requested points. Which prompt part needs revision?",
-     "a": "The task specification: enumerate each required element explicitly and ask for all of them by name."
     },
     {
      "q": "Rule for iterating a prompt that is partly right?",
      "a": "Change one element at a time, keep version history, re-test against the same criteria."
     },
     {
-     "q": "Two strategies that keep a multi-week planning conversation productive?",
-     "a": "Recap decisions, trade-offs and open questions at breakpoints; restate scope, criteria and constraints when pivoting phases."
-    },
-    {
-     "q": "First step when migrating a cluttered research chat to a fresh one?",
-     "a": "Extract the project goals, critical decisions and remaining tasks; then select materials, organise them, start the new chat, verify."
-    },
-    {
      "q": "Three parts of the AI Fluency Description competency?",
      "a": "Product description (what you want), process description (how to approach it), performance description (how Claude should behave)."
     },
     {
-     "q": "Trap: which additions do not improve a campaign-brief prompt?",
-     "a": "Casual tone instructions, an inventory of every product line, or a personal anecdote to build rapport."
-    },
-    {
      "q": "Where do long documents go in a prompt, and what grounds the answer?",
      "a": "At the top, above the question and instructions; ask Claude to quote relevant passages first."
+    },
+    {
+     "q": "What makes iterative refinement of Claude output systematic?",
+     "a": "Specific observations after each run, one or two targeted prompt changes and a comparison with the previous round; revise only what was flagged."
+    },
+    {
+     "q": "Diagnostic order for an output that missed expectations?",
+     "a": "Pinpoint the deficiency, compare prompt and output, hypothesise the component, change one thing and test it, then document the cause and fix."
+    },
+    {
+     "q": "A user reports a wrong Claude answer you cannot reproduce. What do you need first?",
+     "a": "The exact prompt, inputs and configuration they used, plus Claude's reply; reproduction depends on the exact conditions."
+    },
+    {
+     "q": "A prompt was refined nine times and the last five rounds showed no gain. Most sound next step?",
+     "a": "Recognise diminishing returns: stop iterating and pivot to another approach or escalate to manual or expert review; do not accept it blindly or loop on."
+    },
+    {
+     "q": "Each prompt edit pushes the output further from the target format. What now?",
+     "a": "Return to the most recent version that came closest and make small, targeted adjustments from there; do not restart blind or make several large edits."
+    },
+    {
+     "q": "Claude answers two of four required questions and omits the fourth. Which prompt component needs revision?",
+     "a": "The task instructions: list all four questions explicitly and state that each requires a response."
+    },
+    {
+     "q": "A dozen rules are half-followed, while a twelve-step split gives an incoherent result. Fix for each?",
+     "a": "Rule overload: group, rank by priority or split into phases. Over-decomposition: merge related steps into larger thematic blocks."
+    },
+    {
+     "q": "Which four specification gaps explain most underperforming prompts?",
+     "a": "Missing context, ambiguous instruction, absent constraint, or the wrong strategy for the task type."
+    },
+    {
+     "q": "A one-prompt monthly job reads well, but when it is wrong nobody can tell which part failed. Fix?",
+     "a": "Split it into staged prompts, one function each, with a validation checkpoint between stages."
+    },
+    {
+     "q": "Identical prompt, different output each run. What does that mean?",
+     "a": "Some variation is normal; tighten format, examples and constraints so the variation does not matter."
     }
    ]
   },
   {
-   "domain": "Product and Model Selection",
-   "weight": 12,
+   "domain": "Capability, Model, and Context Selection",
+   "weight": 15,
    "links": [
     {
      "title": "Choosing the right model",
@@ -1005,19 +1331,31 @@
     {
      "title": "Models overview",
      "url": "https://docs.claude.com/en/docs/about-claude/models/overview",
-     "note": "The current lineup compared by speed, price and intended workloads.",
-     "kind": "official"
-    },
-    {
-     "title": "Pricing",
-     "url": "https://docs.claude.com/en/docs/about-claude/pricing",
-     "note": "Per-token prices, the 50 percent batch discount, cache read rates.",
+     "note": "The current lineup compared by speed, cost and intended workloads.",
      "kind": "official"
     },
     {
      "title": "Create and edit files with Claude",
      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
      "note": "Code execution for deterministic analysis and Excel, Word, PowerPoint, PDF output.",
+     "kind": "official"
+    },
+    {
+     "title": "When should I use web search, extended thinking, and research?",
+     "url": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research",
+     "note": "Which claude.ai capability fits which kind of task.",
+     "kind": "official"
+    },
+    {
+     "title": "How do usage and length limits work?",
+     "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+     "note": "Context window versus usage limits, automatic summarising and ways to save context.",
+     "kind": "official"
+    },
+    {
+     "title": "Use Claude's chat search and memory",
+     "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
+     "note": "How memory works, how to review, edit and delete it, and when to use incognito or memory-off chats.",
      "kind": "official"
     }
    ],
@@ -1027,96 +1365,48 @@
     "channel": "Anthropic",
     "min": 7
    },
-   "diagram": "flowchart TB\n  A([Task]) --> B{Deep reasoning or long agentic work?}\n  B -->|Yes| C[Opus tier]\n  B -->|No| D{High volume, simple, latency critical?}\n  D -->|Yes| E[Haiku tier]\n  D -->|No| F[Sonnet tier: balance]\n  C --> G[Validate on a sample batch]\n  E --> G\n  F --> G",
+   "diagram": "flowchart TB\n  A([Task]) --> B{What does it need?}\n  B -->|Sources| C[Research or web search]\n  B -->|Exact numbers, files| D[Code execution]\n  B -->|Standing context| E[Project, Skills, connectors]\n  C --> F{Complex or high stakes?}\n  D --> F\n  E --> F\n  F -->|Yes| G[Higher tier or effort]\n  F -->|No| H[Faster, lower-cost option]\n  G --> I[Manage context: summarise, persist, remember]\n  H --> I",
+   "summary": {
+    "tests": "Whether you can pick the Claude capability, model tier and effort level that fit a task, and manage context and memory across long or multi-session work.",
+    "must_know": [
+     "Capability by job: Research for cited multi-source reports, code execution for exact numbers and files, artifacts for shareable work products, web search for quick facts.",
+     "Projects hold context, Skills hold procedures, connectors reach live sources, memory carries facts between chats. Many tasks need a combination.",
+     "Tiers: Haiku fastest and cheapest, Sonnet balanced, Opus for deep reasoning and long autonomous work. Capability and cost rise together.",
+     "The faster, lower-cost option is the right choice for simple, high-volume or latency-critical work; defend the choice by the task, not prestige.",
+     "Effort trades capability for speed and cost within one model: raise it for hard problems, lower it for routine ones.",
+     "No recall of prices, context-window sizes or rate limits is needed; judge fit.",
+     "Long work: summarise and restart a degraded chat, persist lasting material in a Project, rely on memory for stable facts.",
+     "Memory quality: review, edit and delete topics; use incognito or memory-off chats for work that should not be remembered."
+    ],
+    "traps": [
+     "Choosing the top tier for simple templated work 'to be safe'.",
+     "Using plain chat or extrapolation when the task needs current sourced data or exact computation.",
+     "Blaming the model when a week-long chat degrades, or pasting whole manuals when a few sections are relevant."
+    ]
+   },
    "notes": [
     {
-     "objective": "Characterize the three Claude model tiers accurately in terms of their capabilities, performance characteristics, and appropriate use cases.",
-     "title": "Three tiers, three jobs",
-     "gist": "Haiku is fastest and cheapest for high-volume simple work, Sonnet balances speed and intelligence for everyday tasks, Opus is the most capable for complex reasoning and long autonomous work.",
+     "objective": "Capability Selection",
+     "title": "Pick the right claude.ai capability",
+     "gist": "Beyond the model tier, claude.ai offers capabilities for specific jobs: Research for sourced reports, code execution for verifiable numbers and files, artifacts for shareable output, Projects, Skills, connectors and memory for context that lasts.",
      "points": [
-      "Haiku: lowest latency and price; classification, extraction, routing, real-time and high-volume processing, subagent tasks.",
-      "Sonnet: the best combination of speed and intelligence; code generation, data analysis, content creation, everyday agent work.",
-      "Opus: most capable, slower and dearest; complex reasoning, scientific and mathematical analysis, multi-hour agentic coding, accuracy over cost.",
-      "Capability and resource consumption rise together: a more capable tier costs more per token and responds more slowly. The current docs add Claude Fable above Opus for the most demanding work; exam questions use the three classic tiers.",
-      "All current models accept text and images, use tools and share a 1M-token context window; they differ in intelligence, speed and price, not in basic features."
+      "Research: searches and synthesises many current sources with citations; use for market landscapes, competitor comparisons, updating stale documents.",
+      "Code execution and file creation: runs code in a sandbox against uploaded data for reproducible calculations, charts and Excel, Word, PowerPoint and PDF output.",
+      "Artifacts: shareable, editable work products shown beside the chat, such as documents, dashboards and small interactive tools. For exact figures from a dataset, pair them with code execution.",
+      "Web search for one or two quick facts; extended thinking for hard reasoning without the web.",
+      "Projects hold instructions and knowledge across chats; Skills package repeatable procedures; connectors reach live data in tools such as Google Drive and Gmail; memory carries context between chats.",
+      "Most real tasks need a combination, for example a Project for context, a connector for the source files and code execution for the numbers."
      ],
-     "tip": "'Sophisticated analysis across interconnected variables' points to Opus; 'thousands of templated emails, minimise latency and cost' points to Haiku. 'All models are identical' is always false.",
-     "diagram": "flowchart LR\n  A[Haiku: fastest, cheapest] --> D[Simple high-volume tasks]\n  B[Sonnet: balanced] --> E[Everyday analysis and content]\n  C[Opus: most capable] --> F[Deep reasoning, long autonomy]",
-     "video": {
-      "id": "8nA5tXVxdXU",
-      "title": "Claude Models Explained: When to Use Haiku, Sonnet & Opus",
-      "channel": "Pixel Prophets",
-      "min": 6
-     },
-     "source": {
-      "title": "Models overview",
-      "url": "https://docs.claude.com/en/docs/about-claude/models/overview"
-     }
-    },
-    {
-     "objective": "Select the appropriate Claude model tier based on task complexity, reasoning requirements, and processing volume; match model selection to operational requirements including response latency, throughput, and reasoning complexity for specific workflows.",
-     "title": "Choose by complexity, volume and latency",
-     "gist": "Start from the task's reasoning depth, its volume and its latency budget; then pick the cheapest tier that meets the quality bar and validate on real samples.",
-     "points": [
-      "Two sanctioned starting strategies: efficiency-first (start Haiku, upgrade only for capability gaps) for prototypes, tight latency and cost-sensitive volume; capability-first (start Opus, optimise down later) for complex reasoning and accuracy-critical work.",
-      "Criteria to establish first: required capabilities, speed, cost and the effort level, which trades intelligence for latency and cost within one model.",
-      "A high volume of straightforward, templated messages: a Haiku-class model, validated by reviewing a representative batch before full rollout.",
-      "Routing pattern: send easy, common inputs to a small model and hard or unusual ones to a stronger model.",
-      "Asynchronous bulk jobs can use batch processing at a 50 percent discount; repeated prompt prefixes benefit from caching."
-     ],
-     "tip": "The answer names the tier and a validation step ('review a sample batch'). Picking the top tier 'because it is public-facing', rotating tiers weekly or copying last project's choice are traps.",
-     "diagram": "flowchart TB\n  A{Reasoning depth needed?} -->|High| B[Opus, then optimise down]\n  A -->|Low or medium| C{High volume, tight latency?}\n  C -->|Yes| D[Haiku, upgrade only on gaps]\n  C -->|No| E[Sonnet]\n  B --> F[Validate on real samples]\n  D --> F\n  E --> F",
-     "video": {
-      "id": "pYax2rupKEY",
-      "title": "How to Choose Large Language Models: A Developer's Guide to LLMs",
-      "channel": "IBM Technology",
-      "min": 7
-     },
-     "source": {
-      "title": "Choosing the right model",
-      "url": "https://docs.claude.com/en/docs/about-claude/models/choosing-a-model"
-     }
-    },
-    {
-     "objective": "Evaluate model-to-task alignment decisions to determine whether selected models match specific capability and performance requirements.",
-     "title": "Judge alignment by the task",
-     "gist": "A model choice is justified when its capability profile matches the task's requirements; mismatches waste money (too big) or fail quality (too small).",
-     "points": [
-      "Well-justified: Haiku for high-volume routing and extraction; Sonnet for everyday drafting and analysis; Opus for multi-step research or complex modelling.",
-      "Over-provisioned: Opus for templated confirmations or simple tagging; cost and latency with no quality gain.",
-      "Under-provisioned: Haiku for nuanced legal reasoning or long multi-document synthesis; expect misses and rework.",
-      "Review each decision against the stated requirements: accuracy bar, edge-case handling, latency and throughput, budget.",
-      "Switching models means re-testing prompts; a prompt tuned for one tier is not automatically right for another."
-     ],
-     "tip": "In 'which two selections are well-justified' questions, find the pairs where the stated workload matches the tier's sweet spot and reject any choice justified by prestige or habit.",
-     "diagram": "flowchart LR\n  A[Task requirements] --> B[Compare with tier profile]\n  B --> C{Match?}\n  C -->|Too much model| D[Downgrade, cut cost and latency]\n  C -->|Too little model| E[Upgrade for quality]\n  C -->|Fits| F[Approve with evidence]",
+     "tip": "'Verifiable numerical results from a spreadsheet' is code execution; 'current landscape with traceable citations' is Research; 'something the team can open and reuse' is an artifact. Extrapolating from old data is always wrong.",
+     "diagram": "flowchart TB\n  A{What do you need?} -->|Sourced current report| B[Research]\n  A -->|Exact numbers, files| C[Code execution]\n  A -->|Editable interactive output| D[Artifact]\n  A -->|One quick fact| E[Web search]\n  A -->|Hard reasoning| F[Extended thinking]",
      "video": null,
      "source": {
-      "title": "Choosing the right model",
-      "url": "https://docs.claude.com/en/docs/about-claude/models/choosing-a-model"
+      "title": "Create and edit files with Claude",
+      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
      }
     },
     {
-     "objective": "Determine prerequisite activities and foundational work required before benchmarking and evaluating Claude models for critical applications.",
-     "title": "Before you benchmark",
-     "gist": "Benchmarking is only meaningful after you have written performance targets, picked candidates against them and built a representative test set.",
-     "points": [
-      "Set targets first: output quality bar, acceptable latency, expected volume, budget.",
-      "Shortlist candidate models whose documented capabilities fit those targets.",
-      "Build benchmark tests specific to your use case from real prompts and data; a good evaluation set is the most important step.",
-      "Then compare accuracy, response quality and edge-case handling across models, and weigh performance against cost.",
-      "Approvals, production migration and re-validation on each model release come after testing, not before."
-     ],
-     "tip": "'Which two must happen BEFORE pilot tests' is answered by targets plus a candidate shortlist; deployment, approvals and ongoing re-validation are later steps.",
-     "diagram": "flowchart LR\n  A[Define quality, latency, volume targets] --> B[Shortlist candidate models]\n  B --> C[Build a representative eval set]\n  C --> D[Run candidates on real samples]\n  D --> E[Weigh performance against cost]",
-     "video": null,
-     "source": {
-      "title": "Choosing the right model",
-      "url": "https://docs.claude.com/en/docs/about-claude/models/choosing-a-model"
-     }
-    },
-    {
-     "objective": "Identify use cases that align with Claude's core capabilities and strengths for organizational deployment.",
+     "objective": "Capability Selection",
      "title": "Use cases that fit Claude's strengths",
      "gist": "Claude excels at reasoning over text and images, drafting, analysis and tool use; production guides exist for routing, support, moderation, legal summarisation and commerce agents.",
      "points": [
@@ -1135,42 +1425,155 @@
      }
     },
     {
-     "objective": "Match model selection to operational requirements including response latency, throughput, and reasoning complexity for specific workflows, choosing the claude.ai capability that fits the job.",
-     "title": "Pick the right claude.ai capability",
-     "gist": "Beyond the model tier, claude.ai offers capabilities for specific jobs: Research for sourced reports, code execution for verifiable numbers and files, artifacts for interactive output, Projects for persistent context.",
+     "objective": "Model and Effort Selection",
+     "title": "Three tiers, three jobs",
+     "gist": "Haiku is fastest and cheapest for high-volume simple work, Sonnet balances speed and intelligence for everyday tasks, Opus is the most capable for complex reasoning and long autonomous work.",
      "points": [
-      "Research: searches and synthesises many current sources with citations; use for market landscapes, competitor comparisons, updating stale documents.",
-      "Code execution and file creation: runs code in a sandbox against uploaded data for reproducible calculations, charts and Excel, Word, PowerPoint and PDF output; 30 MB per file.",
-      "Artifacts display and let you edit substantial content (apps, documents, diagrams); they do not compute.",
-      "Web search for one or two quick facts; extended thinking for hard reasoning without the web.",
-      "Projects hold instructions and knowledge across chats; Skills package repeatable procedures; connectors reach external tools."
+      "Haiku: lowest latency and price; classification, extraction, routing, real-time and high-volume processing, subagent tasks.",
+      "Sonnet: the best combination of speed and intelligence; code generation, data analysis, content creation, everyday agent work.",
+      "Opus: most capable, slower and dearest; complex reasoning, scientific and mathematical analysis, multi-hour agentic coding, accuracy over cost.",
+      "Capability and resource consumption rise together: a more capable tier costs more and responds more slowly. The current lineup adds Claude Fable above Opus for the most demanding work; the judgement is the same.",
+      "Current models all accept text and images and use tools; they differ in intelligence, speed and cost. The exam does not ask for prices or context-window sizes, only which tier fits the task."
      ],
-     "tip": "'Verifiable numerical results from a spreadsheet' is code execution; 'current landscape with traceable citations' is Research; 'interactive view of results' is an artifact. Extrapolating from old data is always wrong.",
-     "diagram": "flowchart TB\n  A{What do you need?} -->|Sourced current report| B[Research]\n  A -->|Exact numbers, files| C[Code execution]\n  A -->|Editable interactive output| D[Artifact]\n  A -->|One quick fact| E[Web search]\n  A -->|Hard reasoning| F[Extended thinking]",
+     "tip": "'Sophisticated analysis across interconnected variables' points to Opus; 'thousands of templated emails, minimise latency and cost' points to Haiku. 'All models are identical' is always false.",
+     "diagram": "flowchart LR\n  A[Haiku: fastest, cheapest] --> D[Simple high-volume tasks]\n  B[Sonnet: balanced] --> E[Everyday analysis and content]\n  C[Opus: most capable] --> F[Deep reasoning, long autonomy]",
+     "video": {
+      "id": "8nA5tXVxdXU",
+      "title": "Claude Models Explained: When to Use Haiku, Sonnet & Opus",
+      "channel": "Pixel Prophets",
+      "min": 6
+     },
+     "source": {
+      "title": "Models overview",
+      "url": "https://docs.claude.com/en/docs/about-claude/models/overview"
+     }
+    },
+    {
+     "objective": "Model and Effort Selection",
+     "title": "Choose by complexity, volume and latency",
+     "gist": "Start from the task's reasoning depth, its volume and its latency budget; then pick the cheapest tier that meets the quality bar and validate on real samples.",
+     "points": [
+      "Two sanctioned starting strategies: efficiency-first (start Haiku, upgrade only for capability gaps) for prototypes, tight latency and cost-sensitive volume; capability-first (start Opus, optimise down later) for complex reasoning and accuracy-critical work.",
+      "Criteria to establish first: required capabilities, speed and cost. The effort level trades capability for speed and cost within one model: higher effort for harder problems, lower effort for faster, cheaper routine answers. Tuning effort often works better than switching models.",
+      "A high volume of straightforward, templated messages: a Haiku-class model, validated by reviewing a representative batch before full rollout.",
+      "Routing pattern: send easy, common inputs to a small model and hard or unusual ones to a stronger model.",
+      "Model, effort and features all draw on your plan's usage, so the lighter option on routine work leaves room for the hard tasks."
+     ],
+     "tip": "The answer names the tier and a validation step ('review a sample batch'). Picking the top tier 'because it is public-facing', rotating tiers weekly or copying last project's choice are traps.",
+     "diagram": "flowchart TB\n  A{Reasoning depth needed?} -->|High| B[Opus, then optimise down]\n  A -->|Low or medium| C{High volume, tight latency?}\n  C -->|Yes| D[Haiku, upgrade only on gaps]\n  C -->|No| E[Sonnet]\n  B --> F[Validate on real samples]\n  D --> F\n  E --> F",
+     "video": {
+      "id": "pYax2rupKEY",
+      "title": "How to Choose Large Language Models: A Developer's Guide to LLMs",
+      "channel": "IBM Technology",
+      "min": 7
+     },
+     "source": {
+      "title": "Choosing the right model",
+      "url": "https://docs.claude.com/en/docs/about-claude/models/choosing-a-model"
+     }
+    },
+    {
+     "objective": "Model and Effort Selection",
+     "title": "Judge alignment by the task",
+     "gist": "A model choice is justified when its capability profile matches the task's requirements; mismatches waste money (too big) or fail quality (too small).",
+     "points": [
+      "Well-justified: Haiku for high-volume routing and extraction; Sonnet for everyday drafting and analysis; Opus for multi-step research or complex modelling.",
+      "Over-provisioned: Opus for templated confirmations or simple tagging; cost and latency with no quality gain.",
+      "Under-provisioned: Haiku for nuanced legal reasoning or long multi-document synthesis; expect misses and rework.",
+      "Review each decision against the stated requirements: accuracy bar, edge-case handling, latency and throughput, budget.",
+      "Switching models means re-testing prompts; a prompt tuned for one tier is not automatically right for another."
+     ],
+     "tip": "In 'which two selections are well-justified' questions, find the pairs where the stated workload matches the tier's sweet spot and reject any choice justified by prestige or habit.",
+     "diagram": "flowchart LR\n  A[Task requirements] --> B[Compare with tier profile]\n  B --> C{Match?}\n  C -->|Too much model| D[Downgrade, cut cost and latency]\n  C -->|Too little model| E[Upgrade for quality]\n  C -->|Fits| F[Approve with evidence]",
      "video": null,
      "source": {
-      "title": "Create and edit files with Claude",
-      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+      "title": "Choosing the right model",
+      "url": "https://docs.claude.com/en/docs/about-claude/models/choosing-a-model"
+     }
+    },
+    {
+     "objective": "Model and Effort Selection",
+     "title": "Before you benchmark",
+     "gist": "Benchmarking is only meaningful after you have written performance targets, picked candidates against them and built a representative test set.",
+     "points": [
+      "Set targets first: output quality bar, acceptable latency, expected volume, budget.",
+      "Shortlist candidate models whose documented capabilities fit those targets.",
+      "Build benchmark tests specific to your use case from real prompts and data; a good evaluation set is the most important step.",
+      "Then compare accuracy, response quality and edge-case handling across models, and weigh performance against cost.",
+      "Approvals, production migration and re-validation on each model release come after testing, not before."
+     ],
+     "tip": "'Which two must happen BEFORE pilot tests' is answered by targets plus a candidate shortlist; deployment, approvals and ongoing re-validation are later steps.",
+     "diagram": "flowchart LR\n  A[Define quality, latency, volume targets] --> B[Shortlist candidate models]\n  B --> C[Build a representative eval set]\n  C --> D[Run candidates on real samples]\n  D --> E[Weigh performance against cost]",
+     "video": null,
+     "source": {
+      "title": "Choosing the right model",
+      "url": "https://docs.claude.com/en/docs/about-claude/models/choosing-a-model"
+     }
+    },
+    {
+     "objective": "Context and Memory Management",
+     "title": "Keep long conversations productive",
+     "gist": "In a multi-week thread, recap decisions at breakpoints, restate scope when the phase changes, and migrate to a fresh chat or Project before the thread drowns.",
+     "points": [
+      "At natural breakpoints, write a concise recap of decisions, trade-offs and open questions; it compresses working memory without losing what matters.",
+      "When pivoting to a new phase, restate its scope, success criteria and constraints so Claude is re-anchored.",
+      "Moving to a fresh chat: extract goals, decisions and remaining tasks first; then pick the materials to carry forward; put them in Project knowledge or attachments; start the new chat with the summary; verify.",
+      "Long chats use more of your usage limit and get harder to steer. With code execution on, Claude summarises earlier messages automatically near the limit, but a fresh chat started from your own checked summary is cleaner.",
+      "Memory and chat search let Claude pull prior context across sessions; Projects keep instructions and files persistent."
+     ],
+     "tip": "Two-answer stems pair 'recap at breakpoints' with 'restate scope on pivots'. A new thread for every phase, rapid topic switching and 'never condense' are the distractors.",
+     "diagram": "flowchart LR\n  A[Long conversation] --> B[Recap at breakpoints]\n  B --> C[Restate scope on each pivot]\n  C --> D{Thread hard to navigate?}\n  D -->|Yes| E[Extract goals, start a fresh chat]\n  D -->|No| B",
+     "video": null,
+     "source": {
+      "title": "Usage limit best practices",
+      "url": "https://support.claude.com/en/articles/9797557-usage-limit-best-practices"
+     }
+    },
+    {
+     "objective": "Context and Memory Management",
+     "title": "Filter and structure what goes into context",
+     "gist": "Context is finite working memory: send only the relevant parts of large reference material, label them clearly, and restart a degraded chat from a verified summary.",
+     "points": [
+      "Filter first: for three long manuals and one question, include only the applicable sections of each; whole documents 'to be safe' crowd out the analysis, and leaving the sources out invites invented guidance.",
+      "Structure what remains: with long inputs put the documents at the top and the question after them, wrap each in labelled tags or visible dividers, and ask Claude to quote the relevant passages first.",
+      "Prioritise and prune: drop whole email chains, duplicated reference text and unused Project files; keep Project instructions short and general, and task-specific instructions in the chat.",
+      "Let the product filter: Projects use retrieval (RAG) so only relevant content is loaded; switch off extended thinking, connectors and web search you do not need, and use a lower effort level for routine tasks.",
+      "A long chat where Claude mixes up details, slows down and overlooks recent corrections is overloaded: ask for a summary of the current state, check it, and start a new chat from it; resetting the account is not the fix."
+     ],
+     "tip": "Context stems reward the smallest sufficient input: relevant sections only, labelled and separated. 'Include everything', feeding fragments across chats or dropping the sources are the distractors; a degraded long chat is fixed by summarise, verify, restart.",
+     "diagram": "flowchart LR\n  A[Large reference material] --> B[Keep only the relevant sections]\n  B --> C[Label and separate each source]\n  C --> D[Put the question after the documents]\n  D --> E{Chat getting dense?}\n  E -->|Yes| F[Summarise, verify, start fresh]",
+     "video": {
+      "id": "-QVoIxEpFkM",
+      "title": "What is a Context Window? Unlocking LLM Secrets",
+      "channel": "IBM Technology",
+      "min": 12
+     },
+     "source": {
+      "title": "How do usage and length limits work?",
+      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+     }
+    },
+    {
+     "objective": "Context and Memory Management",
+     "title": "Keep memory useful: review, edit, delete",
+     "gist": "Memory saves topics from your chats so new conversations start informed; each Project keeps its own memory, and you keep it accurate by reviewing, editing and deleting what is saved.",
+     "points": [
+      "Claude saves memory as individual topics as you chat; you can say 'remember this'. Settings lists every topic, and you can read, edit or delete each one.",
+      "Each Project has its own memory, used alongside account memory but never another Project's; disable 'Use account memory' for full separation.",
+      "Maintain memory deliberately: export a backup before a large clean-up, review entries, correct or delete obsolete ones and add missing context. Do not wipe or disable it wholesale to fix one bad entry.",
+      "Incognito chat: not saved to history or memory, not used by chat search, and only for chats outside Projects. Memory off for one chat: set it before the first message; the chat stays in history.",
+      "Sensitive topics are not stored unless you opt in; organisation owners can turn memory off for everyone.",
+      "Choose the tool for continuity: a summary into a fresh chat for one task, a Project for work that lasts weeks, memory for stable facts about you and your work."
+     ],
+     "tip": "Memory maintenance questions want 'back up, then review and curate'; clearing everything, leaving it untouched or turning memory off are the distractors. Work that should leave no memory uses an incognito or memory-off chat.",
+     "diagram": "flowchart LR\n  A[Chat in a Project] --> B[Memory topics saved to the Project]\n  B --> C[Next chat starts with context]\n  C --> D[Review, edit, back up topics]\n  D --> E[Account memory optional per Project]",
+     "video": null,
+     "source": {
+      "title": "Use Claude's chat search and memory to build on previous context",
+      "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
      }
     }
    ],
-   "summary": {
-    "tests": "Whether you can characterise Haiku, Sonnet and Opus, match a model and a claude.ai capability to a task's reasoning, volume and latency needs, and prepare properly before benchmarking.",
-    "must_know": [
-     "Haiku: fastest, cheapest, high-volume simple tasks. Sonnet: balanced everyday work. Opus: deepest reasoning and long autonomous work; capability and cost rise together.",
-     "Efficiency-first: start Haiku, upgrade on gaps. Capability-first: start Opus, optimise down. Validate on a representative batch either way.",
-     "Before benchmarking: define quality, latency and volume targets, shortlist candidates, build a use-case eval set from real data.",
-     "Routing sends easy inputs to a small model and hard ones to a strong model; batch processing is 50 percent cheaper for asynchronous bulk work.",
-     "Research for cited multi-source reports; code execution for reproducible numbers and files; artifacts for interactive output; web search for quick facts.",
-     "Documented use cases: ticket routing, support agents, content moderation, legal summarisation, commerce agents.",
-     "Complex or mission-critical calculations are verified outside Claude."
-    ],
-    "traps": [
-     "Choosing the top tier for simple public-facing templates 'to be safe', or rotating tiers to balance cost.",
-     "Treating approvals or production migration as prerequisites to testing.",
-     "Using plain chat or extrapolation when the task needs current sourced data or deterministic computation."
-    ]
-   },
    "cards": [
     {
      "q": "Characterise the three Claude tiers in one line each.",
@@ -1193,14 +1596,6 @@
      "a": "Efficiency-first starts with Haiku and upgrades only for gaps; capability-first starts with Opus and optimises down once it works."
     },
     {
-     "q": "Two prerequisites before running candidate models on real workload samples?",
-     "a": "Establish performance targets (quality, latency, volume) and shortlist candidates aligned with those targets."
-    },
-    {
-     "q": "What is the most important step when deciding whether to change models?",
-     "a": "Create a benchmark eval set specific to your use case, then test with your actual prompts and data."
-    },
-    {
      "q": "What is the routing pattern for cost optimisation?",
      "a": "Send easy, common inputs to a smaller model and hard or unusual inputs to a more capable one."
     },
@@ -1213,26 +1608,54 @@
      "a": "Code execution: it runs calculations in a sandbox against the uploaded spreadsheet for reproducible outputs."
     },
     {
-     "q": "What do artifacts do, and what do they not do?",
-     "a": "They display and let you edit substantial or interactive content; they do not perform computation."
+     "q": "What is an artifact, and when is it not enough?",
+     "a": "A shareable, editable work product beside the chat. For exact figures from a dataset, use code execution to compute them."
     },
     {
-     "q": "Which use cases does Anthropic document production guides for?",
-     "a": "Ticket routing, customer support agents, content moderation, legal summarisation and commerce agents."
+     "q": "When do you use web search, extended thinking or Research in claude.ai?",
+     "a": "Web search: quick current facts. Extended thinking: hard reasoning without the web. Research: in-depth, multi-source reports with citations."
     },
     {
-     "q": "What does the batch API offer and when is it appropriate?",
-     "a": "A 50 percent discount on input and output tokens for asynchronous bulk jobs where latency does not matter."
+     "q": "Two strategies that keep a multi-week planning conversation productive?",
+     "a": "Recap decisions, trade-offs and open questions at breakpoints; restate scope, criteria and constraints when pivoting phases."
     },
     {
-     "q": "How should mission-critical calculations from Claude be handled?",
-     "a": "Verify them with specialised software or manual methods; Claude can compute but is not the system of record."
+     "q": "First step when migrating a cluttered research chat to a fresh one?",
+     "a": "Extract the project goals, critical decisions and remaining tasks; then select materials, organise them, start the new chat, verify."
+    },
+    {
+     "q": "Three long manuals, but only some provisions matter. Most efficient use of context?",
+     "a": "Include only the applicable sections from each manual, drop extraneous material and separate sources with labels or dividers."
+    },
+    {
+     "q": "In a long chat Claude mixes up details, slows down and misses recent corrections. What do you do?",
+     "a": "Ask Claude to summarise the current state, verify the summary, then start a fresh chat from it."
+    },
+    {
+     "q": "Two priorities in a Memory maintenance review?",
+     "a": "Back up existing memories before editing, then systematically correct or remove obsolete entries and add missing context."
+    },
+    {
+     "q": "How is a Project's memory related to account memory?",
+     "a": "Each Project has its own memory used alongside account memory, never another Project's; turn off 'Use account memory' to isolate it."
+    },
+    {
+     "q": "What does the effort level change?",
+     "a": "How much capability Claude spends within one model: higher effort for harder problems, lower effort for faster, cheaper routine answers."
+    },
+    {
+     "q": "Incognito chat versus a chat with memory turned off?",
+     "a": "Incognito is not saved to history or memory. Memory-off stays in history and is searchable, but nothing is read from or saved to memory."
+    },
+    {
+     "q": "Restart, Project or memory: which for a multi-week piece of work?",
+     "a": "A Project holds its files and instructions; restart chats from a checked summary; memory keeps stable facts between chats."
     }
    ]
   },
   {
    "domain": "Configuration and Knowledge Management",
-   "weight": 12,
+   "weight": 15,
    "links": [
     {
      "title": "What are projects?",
@@ -1257,6 +1680,18 @@
      "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
      "note": "Project memory, account memory, how to view, edit and switch it off.",
      "kind": "official"
+    },
+    {
+     "title": "Use connectors to extend Claude's capabilities",
+     "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+     "note": "What connectors are, how permissions carry over, and how owners enable and restrict them.",
+     "kind": "official"
+    },
+    {
+     "title": "Use Google Workspace connectors",
+     "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+     "note": "Gmail, Calendar and Drive: adding Drive files to chats and Projects, and how updates are picked up.",
+     "kind": "official"
     }
    ],
    "video": {
@@ -1265,10 +1700,28 @@
     "channel": "Anthropic",
     "min": 7
    },
-   "diagram": "flowchart LR\n  A([New Project]) --> B[Custom instructions: role, standards, format]\n  B --> C[Add reference documents, clear names]\n  C --> D[Set visibility: private or organisation]\n  D --> E[Enable Skills for repeatable procedures]\n  E --> F([Chats inherit instructions and memory])",
+   "diagram": "flowchart LR\n  A([Recurring use case]) --> B[Instructions: role, standards, format]\n  B --> C[Knowledge: upload or connect, curated]\n  C --> D[Skills for procedures]\n  D --> E[Scoped memory, separate Projects]\n  E --> F{Quality shifted later?}\n  F -->|Yes| G[Find the changed layer and fix it]\n  F -->|No| H([Review periodically])",
+   "summary": {
+    "tests": "Whether you can configure a Project for a recurring use case, manage its connectors and knowledge, write persistent instructions that hold, and repair a configuration whose quality has slipped.",
+    "must_know": [
+     "Choose per requirement: instruction for behaviour, knowledge source for facts, Skill for a procedure, scoped memory for continuity.",
+     "Set up in order: purpose and instructions, then knowledge, then workflows. Keep unrelated work streams in separate Projects.",
+     "Upload for stable references, connector for sources that change; replace snapshots when the original changes.",
+     "Curate knowledge: descriptive names, no retired versions, duplicates or off-topic files.",
+     "Persistent instructions carry what is true every time and must be specific and checkable; the request carries the task and one-off exceptions.",
+     "Audit instructions for contradictions as they grow; a rule only mentioned in an old chat is not a standing rule.",
+     "Degradation: ask what changed, then match the symptom to the layer. Stale facts, knowledge; another client's terms, memory; changed procedure, Skill.",
+     "Vet an unfamiliar Skill by reading its files and scripts before enabling."
+    ],
+    "traps": [
+     "Mixing clients in one Project with an instruction to keep them apart.",
+     "Rewriting unchanged instructions or switching model when the knowledge or memory is what changed.",
+     "Uploading everything 'to be safe' and leaving retired documents in Project knowledge."
+    ]
+   },
    "notes": [
     {
-     "objective": "Establish system-level instructions as the foundational step before implementing document-review workflows and other Project processes.",
+     "objective": "Project Configuration",
      "title": "Instructions first, workflows second",
      "gist": "The first action in a new Project is writing the system-level custom instructions; every document-review or analysis workflow then inherits them.",
      "points": [
@@ -1287,88 +1740,7 @@
      }
     },
     {
-     "objective": "Configure custom instructions to establish tone, style, and output requirements for Project-specific use cases.",
-     "title": "What goes in custom instructions",
-     "gist": "Good Project instructions define Claude's role, the organisation's standards and the required output structure, so every deliverable matches without repetition.",
-     "points": [
-      "Three elements: the role or function (e.g. certification curriculum specialist), the mandated standards (framework, style guide, terminology) and the prescribed output format (templates, rubric layout).",
-      "Tone and voice: state the brand voice explicitly; an overly formal default is fixed once here, for every chat.",
-      "Leaving format 'to Claude's judgement' or relying on per-chat prompts loses consistency; omitting the role loses perspective.",
-      "Keep instructions to the minimal set that fully defines expected behaviour; add an example of approved output where format matters.",
-      "Instructions, documents and Skills are selected per business requirement; not every Project needs all three."
-     ],
-     "tip": "The complete option names role, standards and format together; options that drop one element or defer it to individual chats are incomplete.",
-     "diagram": "flowchart TB\n  A[Role or function] --> D[Custom instructions]\n  B[Standards and terminology] --> D\n  C[Output format and template] --> D\n  D --> E[Consistent deliverables in every chat]",
-     "video": null,
-     "source": {
-      "title": "What are projects?",
-      "url": "https://support.claude.com/en/articles/9517075-what-are-projects"
-     }
-    },
-    {
-     "objective": "Organize and structure reference documents within Projects to enable effective source attribution and information retrieval.",
-     "title": "Organise knowledge for retrieval and attribution",
-     "gist": "Upload the documents Claude should cite, name them clearly, group related material and reference them by name so answers trace back to sources.",
-     "points": [
-      "Project knowledge is used across all chats in the Project; add the core working documents up front.",
-      "Use clear, descriptive filenames, group related content in one Project, and reference specific documents by name in prompts.",
-      "When knowledge approaches the context limit, the Project switches automatically to RAG mode: a project knowledge search tool retrieves the relevant parts, capacity grows up to 10x, quality is maintained.",
-      "Cached Project content counts less against usage limits when reused; caches expire after inactivity.",
-      "Ask for answers with citations to the source document and section so reviewers can verify attribution."
-     ],
-     "tip": "Questions about 'source attribution' and 'retrieval' reward named, well-organised documents in Project knowledge; pasting documents into each chat or relying on memory is wrong.",
-     "diagram": "flowchart LR\n  A[Collect reference documents] --> B[Descriptive filenames]\n  B --> C[Upload to Project knowledge]\n  C --> D{Over the context limit?}\n  D -->|Yes| E[RAG search tool retrieves parts]\n  D -->|No| F[Full documents in context]",
-     "video": null,
-     "source": {
-      "title": "Retrieval augmented generation (RAG) for projects",
-      "url": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
-     }
-    },
-    {
-     "objective": "Design Projects with appropriate access controls and isolation mechanisms to protect client data and maintain security boundaries across multiple deployments.",
-     "title": "Isolate clients with separate private Projects",
-     "gist": "One private Project per client or deployment keeps data, instructions and memory apart; sharing is explicit, and admins can restrict it.",
-     "points": [
-      "Create a separate Project per client with its own knowledge, instructions and memory; never mix two clients' documents in one Project.",
-      "Visibility: 'Only people invited' (private) versus everyone in the organisation (public); chats stay private even in a public Project unless shared.",
-      "Access is granted per user or, on Enterprise, per group; removing a member revokes access; archiving does not change permissions.",
-      "Owners can turn off project sharing or public projects for the organisation, and on Enterprise per role.",
-      "Each Project's memory is separate; turn off 'Use account memory' to stop cross-Project context leaking."
-     ],
-     "tip": "The isolation answer is 'separate Projects, private visibility, explicit invitations'; one shared Project with instructions to keep clients apart is the trap.",
-     "diagram": "flowchart TB\n  A[Client A Project, private] --> C[Invited members only]\n  B[Client B Project, private] --> D[Different members]\n  C --> E[Own knowledge, instructions, memory]\n  D --> E\n  E --> F[Admin controls the sharing policy]",
-     "video": null,
-     "source": {
-      "title": "Manage project visibility and sharing",
-      "url": "https://support.claude.com/en/articles/9519189-project-visibility-and-sharing"
-     }
-    },
-    {
-     "objective": "Integrate Skills with Projects to enhance workflow effectiveness and support ongoing operational processes.",
-     "title": "Skills bring procedures, Projects bring context",
-     "gist": "Skills are folders of instructions and scripts that Claude loads when relevant; pair them with a Project's static knowledge and instructions to run repeatable workflows.",
-     "points": [
-      "Skills teach repeatable procedures (brand-formatted documents, an analysis method); Projects provide always-loaded background knowledge; custom instructions apply broadly; MCP connectors reach external data.",
-      "Progressive disclosure: Claude loads only the Skills relevant to the task, protecting the context window.",
-      "Anthropic Skills (Excel, Word, PowerPoint, PDF) run automatically when code execution and file creation is on; custom Skills are uploaded under Customize, Skills.",
-      "Before enabling a Skill from an unfamiliar vendor: read the bundled files and scripts, check dependencies and any external network calls; the main risks are prompt injection and data exfiltration.",
-      "Team and Enterprise owners can provision Skills organisation-wide, require review before publishing and turn on security scanning."
-     ],
-     "tip": "'How should Skills be integrated' answers describe Skills as task-specific procedures complementing Project instructions and documents; trust questions want 'review the contents and verify the source' before activation.",
-     "diagram": "flowchart LR\n  A[Project: instructions and documents] --> C[Workflow run]\n  B[Skill: procedure and scripts] --> C\n  C --> D[Claude loads the Skill when relevant]\n  D --> E[Consistent, repeatable output]",
-     "video": {
-      "id": "fOxC44g8vig",
-      "title": "Claude Agent Skills Explained",
-      "channel": "Anthropic",
-      "min": 3
-     },
-     "source": {
-      "title": "What are skills?",
-      "url": "https://support.claude.com/en/articles/12512176-what-are-skills"
-     }
-    },
-    {
-     "objective": "Select and configure appropriate Project components, including custom instructions, documents, and Skills, to address specific business requirements.",
+     "objective": "Project Configuration",
      "title": "Pick components by requirement",
      "gist": "Match each business need to the component that solves it: instructions for behaviour, documents for facts, Skills for procedures, memory for continuity, connectors for live systems.",
      "points": [
@@ -1387,18 +1759,140 @@
      }
     },
     {
-     "objective": "Utilize Project Memory to maintain context and configuration across multiple conversations without requiring reconfiguration.",
-     "title": "Project memory keeps context between chats",
-     "gist": "Memory saves topics from your chats so new conversations start informed; each Project keeps its own memory, and you can review, edit, back up and switch it off.",
+     "objective": "Project Configuration",
+     "title": "Skills bring procedures, Projects bring context",
+     "gist": "Skills are folders of instructions and scripts that Claude loads when relevant; pair them with a Project's static knowledge and instructions to run repeatable workflows.",
      "points": [
-      "Claude saves memory as individual topics as you chat; you can say 'remember this'; Settings, Memory lists everything and lets you edit or delete topics.",
-      "Each Project has its own memory, used alongside account memory but never another Project's; disable 'Use account memory' for full separation.",
-      "Maintain memory deliberately: back up before edits, review entries systematically, correct or remove obsolete ones, add missing context; do not wipe or disable it wholesale.",
-      "Chat search lets Claude pull relevant details from past conversations on paid plans; incognito chats and memory-off chats are excluded.",
-      "Sensitive topics are not stored unless you opt in; organisation owners can enable or disable memory for Team and Enterprise."
+      "Skills teach repeatable procedures (brand-formatted documents, an analysis method); Projects provide always-loaded background knowledge; custom instructions apply broadly; MCP connectors reach external data.",
+      "Progressive disclosure: Claude loads only the Skills relevant to the task, protecting the context window.",
+      "Anthropic Skills (Excel, Word, PowerPoint, PDF) run automatically when code execution and file creation is on; custom Skills are uploaded to your skills list.",
+      "Before enabling a Skill from an unfamiliar vendor: read the bundled files and scripts, check dependencies and any external network calls; the main risks are prompt injection and data exfiltration.",
+      "Team and Enterprise owners can provision Skills organisation-wide, require review before publishing and turn on security scanning."
      ],
-     "tip": "Memory maintenance questions want 'back up, then curate'; clearing everything, leaving it untouched or turning memory off are the distractors. Continuity across sessions without re-explaining is memory plus Projects.",
-     "diagram": "flowchart LR\n  A[Chat in a Project] --> B[Memory topics saved to the Project]\n  B --> C[Next chat starts with context]\n  C --> D[Review, edit, back up topics]\n  D --> E[Account memory optional per Project]",
+     "tip": "'How should Skills be integrated' answers describe Skills as task-specific procedures complementing Project instructions and documents; trust questions want 'review the contents and verify the source' before activation.",
+     "diagram": "flowchart LR\n  A[Project: instructions and documents] --> C[Workflow run]\n  B[Skill: procedure and scripts] --> C\n  C --> D[Claude loads the Skill when relevant]\n  D --> E[Consistent, repeatable output]",
+     "video": {
+      "id": "fOxC44g8vig",
+      "title": "Claude Agent Skills Explained",
+      "channel": "Anthropic",
+      "min": 3
+     },
+     "source": {
+      "title": "What are skills?",
+      "url": "https://support.claude.com/en/articles/12512176-what-are-skills"
+     }
+    },
+    {
+     "objective": "Project Configuration",
+     "title": "Isolate clients with separate private Projects",
+     "gist": "One private Project per client or deployment keeps data, instructions and memory apart; sharing is explicit, and admins can restrict it.",
+     "points": [
+      "Create a separate Project per client with its own knowledge, instructions and memory; never mix two clients' documents in one Project.",
+      "Visibility: 'Only people invited' (private) versus everyone in the organisation (public); chats stay private even in a public Project unless shared.",
+      "Access is granted per user or, on Enterprise, per group; removing a member revokes access; archiving does not change permissions.",
+      "Owners can turn off project sharing or public projects for the organisation, and on Enterprise per role.",
+      "Each Project's memory is separate; turn off 'Use account memory' to stop cross-Project context leaking."
+     ],
+     "tip": "The isolation answer is 'separate Projects, private visibility, explicit invitations'; one shared Project with instructions to keep clients apart is the trap.",
+     "diagram": "flowchart TB\n  A[Client A Project, private] --> C[Invited members only]\n  B[Client B Project, private] --> D[Different members]\n  C --> E[Own knowledge, instructions, memory]\n  D --> E\n  E --> F[Admin controls the sharing policy]",
+     "video": null,
+     "source": {
+      "title": "Manage project visibility and sharing",
+      "url": "https://support.claude.com/en/articles/9519189-project-visibility-and-sharing"
+     }
+    },
+    {
+     "objective": "Connector and Knowledge Management",
+     "title": "Organise knowledge for retrieval and attribution",
+     "gist": "Upload the documents Claude should cite, name them clearly, group related material and reference them by name so answers trace back to sources.",
+     "points": [
+      "Project knowledge is used across all chats in the Project; add the core working documents up front.",
+      "Use clear, descriptive filenames, group related content in one Project, and reference specific documents by name in prompts.",
+      "When knowledge approaches the context limit, the Project switches automatically to RAG mode: a project knowledge search tool retrieves the relevant parts, so capacity expands while quality is maintained.",
+      "Cached Project content counts less against usage limits when reused; caches expire after inactivity.",
+      "Ask for answers with citations to the source document and section so reviewers can verify attribution."
+     ],
+     "tip": "Questions about 'source attribution' and 'retrieval' reward named, well-organised documents in Project knowledge; pasting documents into each chat or relying on memory is wrong.",
+     "diagram": "flowchart LR\n  A[Collect reference documents] --> B[Descriptive filenames]\n  B --> C[Upload to Project knowledge]\n  C --> D{Over the context limit?}\n  D -->|Yes| E[RAG search tool retrieves parts]\n  D -->|No| F[Full documents in context]",
+     "video": null,
+     "source": {
+      "title": "Retrieval augmented generation (RAG) for projects",
+      "url": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
+     }
+    },
+    {
+     "objective": "Connector and Knowledge Management",
+     "title": "Upload or connect, then keep it current",
+     "gist": "Upload a file when a fixed copy is enough; use a connector when the source keeps changing; either way, someone owns keeping the knowledge current and free of noise.",
+     "points": [
+      "Upload: a snapshot. Good for stable references such as a style guide or a signed policy. It goes stale when the original changes, so replace it.",
+      "Connector: Claude reads the live source with your own permissions; it cannot reach files you cannot open. Good for material that changes, such as shared drives, mail and calendars.",
+      "A Google Doc added to a chat is a copy from that moment: add it again or ask Claude to read the current version. Google Docs added to a private Project sync from Drive, sometimes with a delay.",
+      "Curate: remove retired versions, duplicates and off-topic files. An old pricing sheet left in Project knowledge will be cited as if it were current.",
+      "Text inside knowledge files is material Claude will use. A marketing line in a supplier's PDF or another client's wording can surface in your drafts.",
+      "On Team and Enterprise plans an owner enables each connector and can limit it to read-only actions; each person still signs in themselves."
+     ],
+     "tip": "A stale answer after a document changed points to an uploaded snapshot; the fix is to replace it or connect the source. 'Upload everything to be safe' is the noise trap.",
+     "diagram": "flowchart TB\n  A{Does the source change often?} -->|No| B[Upload a snapshot]\n  A -->|Yes| C[Use a connector to the live source]\n  B --> D[Replace it when the original changes]\n  C --> E[Access follows your own permissions]\n  D --> F[Curate: remove old, duplicate, off-topic files]\n  E --> F",
+     "video": null,
+     "source": {
+      "title": "Use Google Workspace connectors",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+     }
+    },
+    {
+     "objective": "Persistent-Instruction Design",
+     "title": "What goes in custom instructions",
+     "gist": "Good Project instructions define Claude's role, the organisation's standards and the required output structure, so every deliverable matches without repetition.",
+     "points": [
+      "Three elements: the role or function (e.g. certification curriculum specialist), the mandated standards (framework, style guide, terminology) and the prescribed output format (templates, rubric layout).",
+      "Tone and voice: state the brand voice explicitly; an overly formal default is fixed once here, for every chat.",
+      "Leaving format 'to Claude's judgement' or relying on per-chat prompts loses consistency; omitting the role loses perspective.",
+      "Keep instructions to the minimal set that fully defines expected behaviour; add an example of approved output where format matters.",
+      "Instructions, documents and Skills are selected per business requirement; not every Project needs all three."
+     ],
+     "tip": "The complete option names role, standards and format together; options that drop one element or defer it to individual chats are incomplete.",
+     "diagram": "flowchart TB\n  A[Role or function] --> D[Custom instructions]\n  B[Standards and terminology] --> D\n  C[Output format and template] --> D\n  D --> E[Consistent deliverables in every chat]",
+     "video": null,
+     "source": {
+      "title": "What are projects?",
+      "url": "https://support.claude.com/en/articles/9517075-what-are-projects"
+     }
+    },
+    {
+     "objective": "Persistent-Instruction Design",
+     "title": "Standing rules in the Project, specifics in the request",
+     "gist": "Persistent instructions carry what is true every time; the per-request prompt carries what is true this time. Keep the two apart and they stop fighting.",
+     "points": [
+      "Persistent: role, audience, house style, terminology, output format, standing constraints. Per request: the specific task, this week's inputs, one-off exceptions.",
+      "A rule mentioned once in an old chat is not a standing rule. If it must hold in every chat, save it in the Project instructions.",
+      "Write instructions that can be checked: 'UK spelling, under 300 words, end with next steps' works; 'keep it compelling and on-brand' changes nothing.",
+      "Anticipate the main use cases and constraints, and say what to do in each, for example when a required input is missing.",
+      "When a request conflicts with a standing instruction, say in the request that this is a deliberate one-off exception. If the conflict is on something important, resolve it in the instructions instead of working around it.",
+      "Audit instructions as they grow. Two rules that contradict each other, such as on length, give uneven output: merge them into one clear rule and tell the team when a rule changes."
+     ],
+     "tip": "Rules restated by hand in every request belong in the Project instructions. A vague standing instruction is fixed by making it specific and testable, not by repeating it.",
+     "diagram": "flowchart TB\n  A{True for every request?} -->|Yes| B[Project instructions]\n  A -->|No| C[Per-request prompt]\n  B --> D[Specific, checkable, no contradictions]\n  C --> E[Task, inputs, one-off exceptions]\n  D --> F[Uniform output across chats and users]\n  E --> F",
+     "video": null,
+     "source": {
+      "title": "What are projects?",
+      "url": "https://support.claude.com/en/articles/9517075-what-are-projects"
+     }
+    },
+    {
+     "objective": "Configuration Lifecycle and Degradation",
+     "title": "Quality shifted: find the layer that changed",
+     "gist": "When a setup that worked starts to slip, ask what changed and check each layer in turn: instructions, knowledge, Skills, memory. Fix the layer the symptom points to.",
+     "points": [
+      "First question: what changed, and when? Inputs, instructions, documents added or removed, a Skill update, new memories. A layer that did not change cannot explain a change in output.",
+      "Stale facts, such as a retired price list or an old policy date: knowledge. Replace the outdated document.",
+      "Content from another client or work stream appearing: memory or mixed knowledge. Delete the stray memories and keep work streams in separate Projects.",
+      "Weaker answers after many documents were added: noise in knowledge. Remove what the task does not need.",
+      "Procedure or format changed with no edit to the instructions: check the Skill. A shared Skill updates for its recipients when the owner updates it.",
+      "Change one layer, re-run the same request and compare. Rewriting instructions, rebuilding the Project or switching model before the cause is known hides it."
+     ],
+     "tip": "Match symptom to layer as in the guide's own sample: retired pricing means stale knowledge, another client's terms means accumulated memory. Options that edit an unchanged layer or switch model are distractors.",
+     "diagram": "flowchart TB\n  A[Output quality shifted] --> B{What changed?}\n  B -->|Outdated facts| C[Knowledge: replace stale documents]\n  B -->|Other work stream leaking in| D[Memory: delete stray entries]\n  B -->|Rules ignored or conflicting| E[Instructions: audit and fix]\n  B -->|Procedure or format changed| F[Skill: check the version]\n  C --> G[Re-run and compare]\n  D --> G\n  E --> G\n  F --> G",
      "video": null,
      "source": {
       "title": "Use Claude's chat search and memory to build on previous context",
@@ -1406,23 +1900,6 @@
      }
     }
    ],
-   "summary": {
-    "tests": "Whether you can set up a Project properly: instructions first, documents organised for attribution, isolation per client, Skills for procedures, memory for continuity.",
-    "must_know": [
-     "First action in a new Project: write the system-level custom instructions; then documents, then workflows.",
-     "Complete custom instructions state role, organisational standards and output format together.",
-     "Organise knowledge with descriptive filenames, grouped by topic, referenced by name; RAG mode activates automatically near the context limit with up to 10x capacity.",
-     "Isolation: one private Project per client, explicit invitations, separate memory; owners can restrict sharing.",
-     "Skills = repeatable procedures loaded when relevant; Projects = always-loaded knowledge; custom instructions = broad behaviour; MCP = external data.",
-     "Vet an unfamiliar Skill by reading its files, scripts, dependencies and network calls before enabling.",
-     "Memory: per-Project topics editable in Settings; maintain by backing up then curating; incognito and memory-off chats are excluded."
-    ],
-    "traps": [
-     "Mixing clients in one Project with an instruction to keep them apart.",
-     "Fixing tone in the first message of every chat instead of in Project instructions.",
-     "Clearing or disabling memory instead of curating it, or treating an artifact as a knowledge base."
-    ]
-   },
    "cards": [
     {
      "q": "First action when setting up a new Project for routine analytical tasks?",
@@ -1442,7 +1919,7 @@
     },
     {
      "q": "What happens when Project knowledge exceeds the context limit?",
-     "a": "RAG mode turns on automatically: a project knowledge search tool retrieves relevant parts, capacity grows up to 10x, quality holds."
+     "a": "RAG mode turns on automatically: a project knowledge search tool retrieves the relevant parts, so capacity expands while quality holds."
     },
     {
      "q": "Two clients with distinct security needs. How do you isolate them?",
@@ -1465,285 +1942,40 @@
      "a": "Prompt injection that makes Claude take unintended actions, and data exfiltration via malicious code or injected instructions."
     },
     {
-     "q": "Two priorities in a Memory maintenance review?",
-     "a": "Back up existing memories before editing, then systematically correct or remove obsolete entries and add missing context."
-    },
-    {
-     "q": "How is a Project's memory related to account memory?",
-     "a": "Each Project has its own memory used alongside account memory, never another Project's; turn off 'Use account memory' to isolate it."
-    },
-    {
-     "q": "Which capability minimises re-introducing context when switching between AI platforms?",
-     "a": "Claude memory and chat search within Projects: context persists across sessions, so it need not be re-explained."
-    },
-    {
      "q": "Why revisit a Project configuration that still produces good output?",
      "a": "Policies, terminology and reference materials evolve; refresh instructions and documents periodically, not only on quality drops."
     },
     {
      "q": "Trap: which components get confused with a knowledge base?",
      "a": "Artifacts (editable output content) and connectors (reactive retrieval); a persistent shared knowledge base is a Project."
-    }
-   ]
-  },
-  {
-   "domain": "Troubleshooting and Optimization",
-   "weight": 10,
-   "links": [
-    {
-     "title": "My prompt isn't giving me a helpful answer",
-     "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer",
-     "note": "The four fixes: a clear ask, full context, smaller substeps and feedback to Claude.",
-     "kind": "official"
-    },
-    {
-     "title": "Define success criteria and build evaluations",
-     "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-     "note": "Specific, measurable criteria, a baseline to beat, task-specific evals and how to grade them.",
-     "kind": "official"
-    },
-    {
-     "title": "Prompt engineering overview",
-     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
-     "note": "What to have in place before tuning a prompt, and why some failures are not prompt problems.",
-     "kind": "official"
-    },
-    {
-     "title": "How do usage and length limits work?",
-     "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
-     "note": "Context window versus usage limits, automatic summarising and ways to save context.",
-     "kind": "official"
-    }
-   ],
-   "video": {
-    "id": "ysPbXH0LpIE",
-    "title": "Prompting 101",
-    "channel": "Anthropic",
-    "min": 25
-   },
-   "diagram": "flowchart TB\n  A([Output falls short]) --> B[Measure the baseline, find the cause]\n  B --> C[Change one thing and re-test]\n  C --> D{Better than the baseline?}\n  D -->|Yes| E([Record the cause and fix])\n  D -->|Gains stalled| F([Pivot or escalate])",
-   "notes": [
-    {
-     "objective": "Conduct baseline assessment and performance analysis of existing Claude workflows before implementing optimization changes.",
-     "title": "Measure the baseline before changing anything",
-     "gist": "Before redesigning a Claude workflow, record how it performs today and find which steps cost the most; announcements, rollout and training only come after that diagnosis.",
-     "points": [
-      "Two assessments come first: baseline metrics from recent runs (output quality, duration, cost), then an analysis of which steps create the biggest bottlenecks in time, expense or quality.",
-      "Announcing expected savings, releasing the new version, updating documentation and training the team are later phases; none of them is the opening move.",
-      "Map the current workflow before measuring it: its stages, who is responsible for each and where it branches.",
-      "Good success criteria are specific, measurable, achievable and relevant, e.g. 'F1 of at least 0.85, a 5% improvement over the current baseline'; most workflows need several (quality, latency, price).",
-      "The baseline is the proof that a change helped, and the version to go back to if it did not."
-     ],
-     "tip": "'Before you redesign' and 'which two activities first' stems want baseline metrics plus a bottleneck analysis; announcing benefits, releasing, documenting and training are the distractors.",
-     "diagram": "flowchart LR\n  A[Map the current workflow] --> B[Record baseline: quality, time, cost]\n  B --> C[Find the costliest steps]\n  C --> D[Only then redesign and pilot]",
-     "video": {
-      "id": "KIGBsQqZcNA",
-      "title": "Evaluate prompts in the Anthropic Console",
-      "channel": "Anthropic",
-      "min": 3
-     },
-     "source": {
-      "title": "Define success criteria and build evaluations",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
-     }
-    },
-    {
-     "objective": "Apply systematic feedback loops and iterative refinement processes to improve Claude output quality across multiple attempts.",
-     "title": "Turn specific feedback into targeted revisions",
-     "gist": "Each round, record specific observations, turn them into one or two focused changes, re-run, and compare with the previous round before deciding what comes next.",
-     "points": [
-      "The cycle: capture the reviewers' specific comments, make one or two focused changes, run the revision and compare it with the previous iteration, log what changed and what is still open, then continue, pivot or escalate.",
-      "Feedback has to be specific and issue by issue ('section 3 lacks the cost comparison'); one overall score or general impressions cannot say what to fix.",
-      "Act on feedback every round; waiting five or six runs 'for a pattern', or applying sweeping rewrites for problems nobody observed, slows the loop and hides what worked.",
-      "When a reviewer flags three problems and approves the rest, revise only those three, leave the approved sections untouched and track every change for the next review.",
-      "In a chat, feedback is a follow-up message: add the missing instruction or context, point at the gap, or ask Claude to rewrite its answer."
-     ],
-     "tip": "'Best demonstrates systematic feedback' answers tie a specific observation to a specific prompt change and a measured result; batching, a single score and sweeping revisions are the wrong options.",
-     "diagram": "flowchart LR\n  A[Record specific comments] --> B[Make one or two focused changes]\n  B --> C[Re-run and compare with last round]\n  C --> D[Log changes and open gaps]\n  D --> E{Continue, pivot or escalate?}",
-     "video": null,
-     "source": {
-      "title": "My prompt isn't giving me a helpful answer",
-      "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
-     }
-    },
-    {
-     "objective": "Execute structured troubleshooting diagnostics by developing targeted hypotheses about prompt components and testing them methodically.",
-     "title": "Diagnose in order, then test one change",
-     "gist": "Find the cause before touching the prompt: pinpoint the shortfall, compare it with the prompt, form a hypothesis about one component, test one change and record the result.",
-     "points": [
-      "Order: pinpoint the exact deficiency in the output, compare prompt and output for gaps or mismatches, hypothesise the responsible component, make one focused adjustment, then document the cause and the fix.",
-      "One change per test: several simultaneous edits hide which one helped or hurt, and a test needs success criteria you can actually check.",
-      "A setup that worked for months and now returns off-target or shorter answers: establish what changed first (inputs, instructions, configuration, or knowledge added to the Project).",
-      "A Project that drifts from today's standards: audit its instructions and documents against current requirements before retiring it, upgrading the model or accepting the drift.",
-      "A wrong answer you cannot reproduce: get the exact prompt, inputs, configuration and Claude's reply; dismissing the report, a bigger model or a warning banner all act before the cause is known."
-     ],
-     "tip": "Sequence stems put 'review the output' first, the hypothesis before the test and 'document' last; options that rewrite the prompt, switch model or rebuild before the cause is known are the trap.",
-     "diagram": "flowchart LR\n  A[Pinpoint the exact shortfall] --> B[Compare output with the prompt]\n  B --> C[Hypothesise the faulty component]\n  C --> D[Change one thing and test]\n  D --> E[Record cause and fix]",
-     "video": null,
-     "source": {
-      "title": "Prompt engineering overview",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
-     }
-    },
-    {
-     "objective": "Recognize diminishing returns in iterative optimization and determine when to pivot strategy or escalate for redesign.",
-     "title": "Spot the plateau, then pivot or escalate",
-     "gist": "When further rounds stop producing gains, stop iterating: go back to the last good version if you drifted, then change approach or hand the task to human review or a redesign.",
-     "points": [
-      "The signal is several rounds in a row with no meaningful improvement, for example nine iterations with the last five flat; repeating the same cycle will not change that.",
-      "Sound response: recognise diminishing returns and pivot (restructure the prompt, split the task, try another method) or escalate to manual or expert review. Not 'accept it as final', 'cancel without telling anyone' or 'iterate until perfect'.",
-      "If each edit moves the output further from the target, return to the most recent version that came closest and adjust in small, targeted steps; do not delete the history or make large blind edits.",
-      "Ask whether prompt wording is even the lever: latency and cost can sometimes be improved more easily by choosing a different model, and not every failing check is fixed by rewriting the prompt.",
-      "Report the plateau to stakeholders: what was tried, what the results show and what you recommend (redesign or human review)."
-     ],
-     "tip": "Stems give counts ('nine iterations, no gain in the last five') and ask for the most sound next step; the answer names diminishing returns and a switch to manual review or another method.",
-     "diagram": "flowchart TB\n  A[Run the next round] --> B{Gain over the last round?}\n  B -->|Yes| A\n  B -->|Getting worse| C[Return to the last good version]\n  B -->|Flat for several rounds| D([Pivot strategy or escalate])\n  C --> A",
-     "video": null,
-     "source": {
-      "title": "Prompt engineering overview",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
-     }
-    },
-    {
-     "objective": "Identify and isolate specific prompt components responsible for output deficiencies such as incomplete responses or format deviations.",
-     "title": "Match the symptom to the prompt component",
-     "gist": "Each kind of failure points at one part of the prompt: the task list, the output specification, the context or the rule set; fix that part and leave the rest alone.",
-     "points": [
-      "Incomplete (two of four questions answered): the task instructions; list every question explicitly, numbered, and state that each needs an answer. More background, a fancier persona or a looser format will not help.",
-      "Format or terminology deviation: the output specification; define the exact format, show an example (more effective than abstract rules) and supply the team's glossary with an instruction to use only those terms.",
-      "Shallow, generic or repetitive: the prompt lacks substance; add the strategic priorities, the specific competitors, the decision the analysis supports and the success criteria.",
-      "Granularity: a dozen rules with a few dropped each run is overload, so group, rank or phase them; twelve tiny steps with an incoherent result is over-decomposition, so merge related steps into thematic blocks.",
-      "Run-to-run variation on an identical prompt is normal generation behaviour; tighten the format, examples and constraints so the variation does not matter instead of calling the system broken."
-     ],
-     "tip": "Choose the option that edits the component matching the symptom: missing item, enumerate it; wrong terms, supply the reference; generic answer, add context. Persona changes, longer background and 'let Claude choose the structure' are distractors.",
-     "diagram": "flowchart TB\n  A{What is the symptom?} -->|Item missing| B[Task list: number every question]\n  A -->|Wrong terms or format| C[Spec: template, example, glossary]\n  A -->|Generic answer| D[Add context: priorities, criteria]\n  A -->|Rules half-followed| E[Group, rank or split the task]",
-     "video": null,
-     "source": {
-      "title": "Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
-     }
-    },
-    {
-     "objective": "Analyze multi-stage workflows to locate performance bottlenecks and determine appropriate corrective actions.",
-     "title": "Find the bottleneck, then fix that stage",
-     "gist": "In a multi-stage workflow the constraint is the stage where work piles up; measure each stage, fix that one, pilot the change and only then roll it out.",
-     "points": [
-      "Sequence: document the current workflow (stages, owners, branch points), measure each stage to find the constraint, apply targeted fixes to it, pilot with a small group and compare, then roll out and record.",
-      "The bottleneck is the stage with the largest queue or backlog of items waiting to enter it; not the stage with the longest average task time, the most hand-offs, the newest redesign or the most stressed team.",
-      "Locate the delay before optimising: is it the model or the human steps around it (review, approval, hand-offs)? A faster model or a shorter prompt does not help if people are the wait.",
-      "Claude can help diagnose: walk it through each stage and ask for inefficiencies, unnecessary hand-offs and diagnostic questions, then check its findings against operational data; people keep the decisions.",
-      "Chaining a task into separate steps lets you inspect intermediate outputs and branch; a recurring pipeline also needs a consistent input schema and a person validating computed figures, because a sandboxed run does not prove the business logic is right."
-     ],
-     "tip": "'Which metric most reliably pinpoints the bottleneck' is answered by queue length or backlog; average processing time, felt time pressure, hand-off count and recency are the distractors. Ordering stems start with 'document the current workflow'.",
-     "diagram": "flowchart LR\n  A[Document stages and owners] --> B[Measure the queue at each stage]\n  B --> C[Fix the stage with the biggest queue]\n  C --> D[Pilot with a small group]\n  D --> E[Roll out and record]",
-     "video": null,
-     "source": {
-      "title": "Prompting best practices: chain complex prompts",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts"
-     }
-    },
-    {
-     "objective": "Optimize context management by filtering and prioritizing relevant information from large reference materials to improve Claude efficiency.",
-     "title": "Filter and structure what goes into context",
-     "gist": "Context is finite working memory: send only the relevant parts of large reference material, label them clearly, and restart a degraded chat from a verified summary.",
-     "points": [
-      "Filter first: for three long manuals and one question, include only the applicable sections of each; whole documents 'to be safe' crowd out the analysis, and leaving the sources out invites invented guidance.",
-      "Structure what remains: with long inputs (20k+ tokens) put the documents at the top and the question after them, wrap each in labelled tags or visible dividers, and ask Claude to quote the relevant passages first.",
-      "Prioritise and prune: drop whole email chains, duplicated reference text and unused Project files; keep Project instructions short and general, and task-specific instructions in the chat.",
-      "Let the product filter: Projects use retrieval (RAG) so only relevant content is loaded; switch off extended thinking, connectors and web search you do not need, and use a lower effort level for routine tasks.",
-      "A long chat where Claude mixes up details, slows down and overlooks recent corrections is overloaded: ask for a summary of the current state, check it, and start a new chat from it; resetting the account is not the fix."
-     ],
-     "tip": "Context stems reward the smallest sufficient input: relevant sections only, labelled and separated. 'Include everything', feeding fragments across chats or dropping the sources are the distractors; a degraded long chat is fixed by summarise, verify, restart.",
-     "diagram": "flowchart LR\n  A[Large reference material] --> B[Keep only the relevant sections]\n  B --> C[Label and separate each source]\n  C --> D[Put the question after the documents]\n  D --> E{Chat getting dense?}\n  E -->|Yes| F[Summarise, verify, start fresh]",
-     "video": {
-      "id": "-QVoIxEpFkM",
-      "title": "What is a Context Window? Unlocking LLM Secrets",
-      "channel": "IBM Technology",
-      "min": 12
-     },
-     "source": {
-      "title": "How do usage and length limits work?",
-      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
-     }
-    }
-   ],
-   "summary": {
-    "tests": "Whether you can find and fix what is wrong with a Claude workflow in a disciplined order: measure first, isolate one cause, change one thing, and know when to stop or escalate.",
-    "must_know": [
-     "Optimise in order: map the workflow, record baseline quality, duration and cost, find the stage with the biggest queue, fix it, pilot with a small group, then roll out and document.",
-     "Diagnose in order: pinpoint the shortfall, compare prompt with output, hypothesise one component, change one thing, record the cause and fix.",
-     "Feedback loop: specific comments, one or two targeted changes, re-run and compare with the last round; revise only what was flagged.",
-     "Regression or drift: establish what changed (inputs, configuration, knowledge) and audit Project instructions and documents before rebuilding or switching models.",
-     "Symptom to component: missed item, enumerate it; wrong terms or format, supply glossary and example; generic answer, add context; many rules half-followed, group, rank or split.",
-     "Plateau (nine rounds, last five flat): pivot or escalate to manual review; if every edit makes it worse, return to the last good version.",
-     "Context: send the relevant sections only, labelled and separated; restart a degraded long chat from a verified summary."
-    ],
-    "traps": [
-     "Rewriting the prompt, upgrading the model or rebuilding the Project before establishing what changed or what is actually slow.",
-     "Calling the stage with the longest task time, the most hand-offs or the most stress the bottleneck, instead of the one with the biggest backlog.",
-     "Pasting whole manuals 'to be safe', or iterating until perfect when gains have stalled."
-    ]
-   },
-   "cards": [
-    {
-     "q": "Before redesigning an established Claude workflow, which two assessments must you complete first?",
-     "a": "Baseline metrics from recent runs (quality, duration, cost), then an analysis of which steps are the biggest bottlenecks. Announcing, rollout and training come later."
-    },
-    {
-     "q": "Correct sequence for streamlining a team process that uses Claude?",
-     "a": "Document the current workflow, find the constraint by measuring, fix it, pilot with a small group, then roll out and record the changes."
-    },
-    {
-     "q": "Which metric most reliably pinpoints the bottleneck in a multi-stage approval workflow?",
-     "a": "The stage with the largest queue or backlog of waiting items; not the longest average task time, most hand-offs, newest stage or reported stress."
-    },
-    {
-     "q": "Output quality is acceptable but the process is too slow. What do you examine first?",
-     "a": "Whether the delay is the model or the human steps around it (review, approvals, hand-offs), before swapping the model or shortening the prompt."
-    },
-    {
-     "q": "What makes iterative refinement of Claude output systematic?",
-     "a": "Specific observations after each run, one or two targeted prompt changes and a comparison with the previous round; revise only what was flagged."
-    },
-    {
-     "q": "Diagnostic order for an output that missed expectations?",
-     "a": "Pinpoint the deficiency, compare prompt and output, hypothesise the component, change one thing and test it, then document the cause and fix."
     },
     {
      "q": "A reliable workflow turns off-target, or a Project drifts from current standards. First step?",
      "a": "Establish what changed (inputs, configuration, knowledge) and audit the Project's instructions and documents; do not rewrite, switch models or rebuild yet."
     },
     {
-     "q": "A user reports a wrong Claude answer you cannot reproduce. What do you need first?",
-     "a": "The exact prompt, inputs and configuration they used, plus Claude's reply; reproduction depends on the exact conditions."
+     "q": "Upload or connector for a pricing sheet that changes monthly?",
+     "a": "A connector to the live source, or replace the upload each month; an upload is a snapshot that goes stale."
     },
     {
-     "q": "A prompt was refined nine times and the last five rounds showed no gain. Most sound next step?",
-     "a": "Recognise diminishing returns: stop iterating and pivot to another approach or escalate to manual or expert review; do not accept it blindly or loop on."
+     "q": "Drafts cite a retired price list. Instructions and Skill are unchanged. Which layer?",
+     "a": "Knowledge freshness: replace the outdated document in Project knowledge."
     },
     {
-     "q": "Each prompt edit pushes the output further from the target format. What now?",
-     "a": "Return to the most recent version that came closest and make small, targeted adjustments from there; do not restart blind or make several large edits."
+     "q": "Drafts in one client's Project use another client's terminology. Which layer and fix?",
+     "a": "Accumulated memory across work streams: delete the stray memories and keep each client in its own Project."
     },
     {
-     "q": "Claude answers two of four required questions and omits the fourth. Which prompt component needs revision?",
-     "a": "The task instructions: list all four questions explicitly and state that each requires a response."
+     "q": "What belongs in Project instructions versus the per-request prompt?",
+     "a": "Instructions: role, style, format and standing rules. Request: the task, its inputs and any one-off exception."
     },
     {
-     "q": "Output is sound but its terminology differs from the team's standard. Most direct fix?",
-     "a": "Supply the team's vocabulary reference and instruct Claude to use only those terms throughout the response."
+     "q": "A standing instruction says 'keep responses compelling and on-brand' and nothing changed. Fix?",
+     "a": "Replace it with specific, checkable rules and an example of approved output."
     },
     {
-     "q": "A dozen rules are half-followed, while a twelve-step split gives an incoherent result. Fix for each?",
-     "a": "Rule overload: group, rank by priority or split into phases. Over-decomposition: merge related steps into larger thematic blocks."
-    },
-    {
-     "q": "Three long manuals, but only some provisions matter. Most efficient use of context?",
-     "a": "Include only the applicable sections from each manual, drop extraneous material and separate sources with labels or dividers."
-    },
-    {
-     "q": "In a long chat Claude mixes up details, slows down and misses recent corrections. What do you do?",
-     "a": "Ask Claude to summarise the current state, verify the summary, then start a fresh chat from it."
+     "q": "A request conflicts with a Project instruction on an important point. Most careful approach?",
+     "a": "Do not work around it silently: decide which should hold, then update the instruction or state the exception explicitly."
     }
    ]
   }
