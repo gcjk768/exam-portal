@@ -1296,7 +1296,8 @@ def weighted_score(by_dom: dict, weights: dict) -> int:
     return round(sum(w[d] * (r / n) for d, (r, n) in by_dom.items()) / sum(w.values()) * 1000) if by_dom else 0
 
 
-async def exam_submit(exam: Exam, answers: dict[str, list[str]], minutes_used: float, public: bool = False) -> dict:
+async def exam_submit(exam: Exam, answers: dict[str, list[str]], minutes_used: float, public: bool = False,
+                      orders: dict[str, list[str]] | None = None) -> dict:
     """Grade every answered question, write ok/bad/log like grade() does, return the result sheet.
     MCQ exams need no Claude; task exams grade each typed answer with Claude (blank answers score 0 without a call)."""
     mod, Q = exam.mod, exam.mod.QUESTIONS
@@ -1334,9 +1335,17 @@ async def exam_submit(exam: Exam, answers: dict[str, list[str]], minutes_used: f
             if not fq:
                 record(exam, state, qid, right, {"exam": True}, paced=paced, board=bool(letters))
             d = by_dom.setdefault(q["domain"], [0, 0]); d[1] += 1; d[0] += right
-            results.append({"id": qid, "domain": q["domain"], "question": q["question"], "options": options_of(q),
-                            "multi": len(q["answer"]) > 1, "task": False, "picked": sorted(letters), "correct": sorted(q["answer"]),
-                            "right": right, "explanation": q["explanation"], **({"scenario": fq["scenario"]} if fq else {})})
+            # The page shuffles the options and letters them A, B, C by position. The review must show the same letters the
+            # exam showed, so the options, the picked and correct letters and the explanation are relabelled to that order.
+            order = (orders or {}).get(qid) or []
+            order = order if sorted(order) == sorted(q["letters"]) else q["letters"]
+            shown = {b: chr(65 + i) for i, b in enumerate(order)}
+            text = dict((o["l"], o["t"]) for o in options_of(q))
+            rl = relabeler(order, q) or (lambda t: t)
+            results.append({"id": qid, "domain": q["domain"], "question": q["question"], "options": [{"l": shown[b], "t": text[b]} for b in order],
+                            "multi": len(q["answer"]) > 1, "task": False, "picked": sorted(shown[b] for b in letters),
+                            "correct": sorted(shown[b] for b in q["answer"]), "picked_bank": sorted(letters), "order": order,
+                            "right": right, "explanation": rl(q["explanation"]), **({"scenario": fq["scenario"]} if fq else {})})
     n_right = sum(r["right"] for r in results)
     score = weighted_score(by_dom, weights)
     # A full-length mock of an exam with pretest items is scored like the real one: some items do not count and nobody is told
@@ -1507,6 +1516,7 @@ class ExamStart(BaseModel):
 class ExamSubmit(BaseModel):
     answers: dict[str, list[str]]
     minutes_used: float = 0
+    orders: dict[str, list[str]] = {}                          # per question: the bank letters top to bottom as the exam showed them
 
 
 @app.get("/api/access")
@@ -1887,7 +1897,7 @@ def api_exam_start(key: str, body: ExamStart, req: Request):
 async def api_exam_submit(key: str, body: ExamSubmit, req: Request):
     e = exam_or_404(key)
     async with e.lock:
-        return await exam_submit(e, body.answers, body.minutes_used, is_public(req))
+        return await exam_submit(e, body.answers, body.minutes_used, is_public(req), body.orders)
 
 
 @app.post("/api/track/on")

@@ -1294,12 +1294,12 @@
     if (!EX.run || EX.run.done) return;
     if (EX.run.paused) { EX.run.started += Date.now() - EX.run.paused; EX.run.paused = null; }   // submitted while paused: the pause doesn't count as time used
     EX.run.done = true; clearInterval(EX.timer);
-    const answers = {};
-    for (const q of EX.run.questions) answers[q.id] = EX.run.answers[q.id] || [];
+    const answers = {}, orders = {};
+    for (const q of EX.run.questions) { answers[q.id] = EX.run.answers[q.id] || []; if (q.order) orders[q.id] = q.order; }   // orders: the review then shows the letters the exam showed
     if (EX.run.tasks) { $("#exam-submit").disabled = true; submitLabel("Grading with Claude, this takes a minute per task"); }
     let res;
     try {
-      const r = await post("/exam/submit", { answers, minutes_used: (Date.now() - EX.run.started) / 60000 });
+      const r = await post("/exam/submit", { answers, orders, minutes_used: (Date.now() - EX.run.started) / 60000 });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       res = await r.json();
     } catch (e) {                                          // keep the answers (still in localStorage) and let the user retry
@@ -1358,8 +1358,8 @@
         $(".qtext", el).before(d);
       }
       const opts = $(".options", el);
-      for (const o of r.options) {
-        const b = optionButton(o); b.disabled = true;
+      for (const [i, o] of r.options.entries()) {            // o.l: the letter the exam showed; data-l stays the bank letter (the decoder relabels from it)
+        const b = optionButton({ l: r.order?.[i] || o.l, t: o.t }, o.l); b.disabled = true;
         if (r.correct.includes(o.l)) b.classList.add("is-correct"); else if (r.picked.includes(o.l)) b.classList.add("is-wrong");
         opts.append(b);
       }
@@ -1367,7 +1367,7 @@
       if (r.scenario) { list.append(el); continue; }       // a form item is not in the question bank: no tutor, flag or decoder for it
       const a = document.createElement("div"); a.className = "actions";
       const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.innerHTML = `${ic("graduation-cap")}Explain more with a diagram`;
-      b.onclick = () => { go("quiz"); setTimeout(() => act(`e|${r.id}|${r.picked.join(",")}`), 50); };
+      b.onclick = () => { go("quiz"); setTimeout(() => act(`e|${r.id}|${(r.picked_bank || r.picked).join(",")}|${(r.order || []).join(",")}`), 50); };   // bank letters to the tutor, plus the order shown so its text uses the same letters
       a.append(b);
       el.append(a); addFlag(el, r.id, a);
       list.append(el); addTopic(el); addDecode(el, r.id, true);

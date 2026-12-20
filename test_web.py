@@ -754,5 +754,13 @@ assert _b["real"] and "scenarios" not in _b and not c.post("/api/ccarp/exam/star
 _r = c.post("/api/ccarp/exam/submit", json={"answers": {q["id"]: [] for q in _b["questions"]}, "minutes_used": 5}).json()
 assert _r["real"] and _r["scored"] == 60 and sum(bool(x.get("unscored")) for x in _r["results"]) == 10
 assert not c.post("/api/ccarp/exam/submit", json={"answers": {q["id"]: [] for q in _b["questions"][:10]}, "minutes_used": 5}).json()["real"]
+# the review uses the letters the exam showed: the page sends each question's shown order (bank letters, top to bottom)
+_q = next(q for q in _e.form_q.values() if q["answer"] == {"C"} and len(q["letters"]) == 4 and q["explanation"].startswith("C is correct"))
+_r = c.post("/api/ccarp/exam/submit", json={"answers": {_q["id"]: ["C"]}, "orders": {_q["id"]: ["C", "A", "D", "B"]}, "minutes_used": 1}).json()["results"][0]
+assert _r["right"] and _r["correct"] == ["A"] and _r["picked"] == ["A"] and _r["picked_bank"] == ["C"], _r   # bank C was shown first, as A
+assert [o["l"] for o in _r["options"]] == ["A", "B", "C", "D"] and _r["options"][0]["t"] == web.options_of(_q)[2]["t"]
+assert _r["explanation"].startswith("A is correct"), _r["explanation"][:60]
+_r = c.post("/api/ccarp/exam/submit", json={"answers": {_q["id"]: ["C"]}, "orders": {_q["id"]: ["C", "A"]}, "minutes_used": 1}).json()["results"][0]
+assert _r["correct"] == ["C"] and _r["explanation"].startswith("C is correct")                                # a bad order: bank letters as before
 web.PATH_EXAMS.clear()
 print("ok: all web tests passed")

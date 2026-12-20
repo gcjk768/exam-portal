@@ -640,7 +640,7 @@
       "correct": [
        "C"
       ],
-      "explanation": "C is correct. The gates belong on the two actions that affect customers and cannot be taken back once traffic is interrupted, and the gate is tied to the tool and target, so it is deterministic and names the approving engineer. Reads have no side effects, ticket edits are versioned, and a draft is published by a person anyway. A still delays every incident, and the executed commands may differ from the reviewed plan. B acts after the outage has started; rollback limits damage but does not prevent it and leaves no accountable engineer. D relies on the model's self-reported confidence, which is not a reliable control for a high-stakes action."
+      "explanation": "C is correct. The gates belong on the two actions that affect customers and cannot be taken back once traffic is interrupted, and the gate is tied to the tool and target, so it is deterministic and names the approving engineer. Reads have no side effects, ticket edits are versioned, and a draft is published by a person anyway. Option A still delays every incident, and the executed commands may differ from the reviewed plan. B acts after the outage has started; rollback limits damage but does not prevent it and leaves no accountable engineer. D relies on the model's self-reported confidence, which is not a reliable control for a high-stakes action."
      },
      {
       "id": "RF-A08-2",
@@ -2260,7 +2260,7 @@
       "correct": [
        "D"
       ],
-      "explanation": "D is correct. The pipeline kept producing well-formed, plausible values that were wrong, so only a measure of correctness could detect it. A rolling labelled sample, segmented by document type and by pipeline version, would have shown agreement on indexation falling for table leases as soon as the OCR engine changed. The original sample was taken once, before the change. A cannot help because the wrong values were valid percentages inside any sensible range. B watches for rejected writes, and none were rejected. C tracks tokens and latency, which the dashboard shows did not move."
+      "explanation": "D is correct. The pipeline kept producing well-formed, plausible values that were wrong, so only a measure of correctness could detect it. A rolling labelled sample, segmented by document type and by pipeline version, would have shown agreement on indexation falling for table leases as soon as the OCR engine changed. The original sample was taken once, before the change. Option A cannot help because the wrong values were valid percentages inside any sensible range. B watches for rejected writes, and none were rejected. C tracks tokens and latency, which the dashboard shows did not move."
      },
      {
       "id": "RF-B12-3",
